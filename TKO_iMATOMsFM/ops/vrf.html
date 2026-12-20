@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VRF Plant System — iMATOMs Operation_OPT</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="ops-core.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* HVAC / AC / VRF Plant System — demo model
+   6 outdoor units (ODU) serving office floors; indoor units (IDU) follow occupancy. */
+(function () {
+  var P = OPS.loadProfile, C = OPS.clamp;
+
+  function init() {
+    return { odu: [
+      { name: 'VRF-ODU-01', zone: 'ชั้น 1 · Lobby',       hp: 30, idu: 12, bias: 1.00 },
+      { name: 'VRF-ODU-02', zone: 'ชั้น 2 · Office A',    hp: 40, idu: 18, bias: 1.05 },
+      { name: 'VRF-ODU-03', zone: 'ชั้น 2 · Office B',    hp: 40, idu: 16, bias: 0.95 },
+      { name: 'VRF-ODU-04', zone: 'ชั้น 3 · Meeting',     hp: 36, idu: 14, bias: 0.85, err: 'E4-07', errMsg: 'IDU-04-07 พัดลมคอยล์เย็นผิดปกติ' },
+      { name: 'VRF-ODU-05', zone: 'ชั้น 3 · Server/Comm', hp: 20, idu: 6,  bias: 1.25, fixed: 0.82 },
+      { name: 'VRF-ODU-06', zone: 'ชั้น 4 · Training',    hp: 30, idu: 10, bias: 0.70, off: true }
+    ] };
+  }
+
+  function compute(s, h, R) {
+    var prof = P(h), tOut = 27 + 7 * Math.pow(prof, 1.4) + R(), rows = [], kw = 0, cool = 0, on = 0, tot = 0;
+    s.odu.forEach(function (o) {
+      var capKw = o.hp * 2.8, r = { name: o.name, zone: o.zone, idu: o.idu };
+      tot += o.idu;
+      if (o.off) { r.status = 'Off'; r.cap = 0; r.kw = 0; r.on = 0; r.error = 'PM — ปิดล้าง'; rows.push(r); return; }
+      var load = o.fixed != null ? o.fixed : C(prof * o.bias * (0.9 + 0.2 * R()), 0.08, 1.05);
+      var eer = C(4.3 - 1.4 * Math.pow(load - 0.45, 2) * 2.2 - (tOut - 30) * 0.05, 2.6, 4.6);
+      r.cap = load * 100; r.on = Math.round(o.idu * C(load * 1.15, 0.1, 1)); r.eer = eer;
+      r.kw = capKw * load / eer; r.ps = 8.6 + 0.9 * (1 - load) + 0.3 * R(); r.pd = 24 + (tOut - 28) * 0.55 + 4 * load + 0.5 * R();
+      r.status = o.err ? 'Warning' : 'Running'; r.error = o.err ? o.err : '—';
+      kw += r.kw; cool += capKw * load; on += r.on;
+      rows.push(r);
+    });
+    var running = rows.filter(function (r) { return r.status !== 'Off'; }).length;
+    return { rows: rows, kpi: { kw: kw, cap: cool / s.odu.filter(function (o) { return !o.off; }).reduce(function (a, o) { return a + o.hp * 2.8; }, 0) * 100,
+      on: on, onTxt: on + ' / ' + tot, eer: cool / kw, tOut: tOut, running: running + ' / ' + s.odu.length } };
+  }
+
+  OPS.page({
+    key: 'vrf', seed: 702, color: '#3B82F6', icon: '🧊',
+    title: 'VRF Plant System',
+    path: 'Reliability › Engineering › Operation_OPT › <b>HVAC / AC / VRF Plant System</b>',
+    init: init, compute: compute,
+    kpis: [
+      { id: 'running', label: 'ODU ทำงาน' },
+      { id: 'onTxt', label: 'IDU เปิดใช้งาน' },
+      { id: 'cap', label: 'Capacity เฉลี่ย', unit: '%', dec: 0, target: '≤ 90%', level: function (v) { return v <= 90 ? 'ok' : v <= 100 ? 'warn' : 'bad'; } },
+      { id: 'kw', label: 'Power รวม', unit: 'kW', dec: 1 },
+      { id: 'eer', label: 'System EER', unit: 'kW/kW', dec: 2, target: '≥ 3.5', level: function (v) { return v >= 3.5 ? 'ok' : v >= 3.0 ? 'warn' : 'bad'; } },
+      { id: 'tOut', label: 'อุณหภูมิภายนอก', unit: '°C', dec: 1 }
+    ],
+    columns: [
+      { k: 'name', label: 'ODU' }, { k: 'zone', label: 'พื้นที่' }, { k: 'status', label: 'สถานะ' },
+      { k: 'cap', label: 'Capacity', unit: '%', num: true, dec: 0, level: function (r) { return r.cap > 100 ? 'bad' : r.cap > 90 ? 'warn' : ''; } },
+      { k: 'kw', label: 'Power', unit: 'kW', num: true, dec: 1 },
+      { k: 'on', label: 'IDU ON', num: true, cell: function (r) { return r.on + ' / ' + r.idu; } },
+      { k: 'eer', label: 'EER', num: true, dec: 2, level: function (r) { return r.eer && r.eer < 3 ? 'bad' : ''; } },
+      { k: 'ps', label: 'Suction', unit: 'bar', num: true, dec: 1 }, { k: 'pd', label: 'Discharge', unit: 'bar', num: true, dec: 1 },
+      { k: 'error', label: 'Error Code', level: function (r) { return r.error && r.error !== '—' && r.status !== 'Off' ? 'warn' : ''; } }
+    ],
+    trend: { title: 'Power รวม vs IDU เปิดใช้งาน', y: 'kW', y2: 'IDU',
+      series: [{ k: 'kw', label: 'Power (kW)', color: '#3B82F6', fill: true }, { k: 'on', label: 'IDU ON', color: '#22C55E', axis: 'y2' }] },
+    alarms: function (s, st) {
+      var a = [];
+      st.odu.forEach(function (o) { if (o.err && !o.off) a.push({ sev: 'medium', title: o.name + ' — ' + o.err, detail: o.errMsg + ' · แนะนำเปิด WR' }); });
+      st.odu.forEach(function (o) { if (o.off) a.push({ sev: 'low', title: o.name + ' ปิดเพื่อ PM', detail: o.zone + ' — ไม่มีการทำความเย็นระหว่างล้างคอยล์' }); });
+      s.rows.forEach(function (r) { if (r.cap > 95) a.push({ sev: 'high', title: r.name + ' ทำงานเต็มกำลัง', detail: 'Capacity ' + r.cap.toFixed(0) + '% — ตรวจภาระความร้อน/ตั้งอุณหภูมิ' }); });
+      return a;
+    }
+  });
+})();
+</script>
+</body>
+</html>

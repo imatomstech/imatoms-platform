@@ -244,6 +244,32 @@ select.form-control option{background:var(--bg3)}
 .logout-btn{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:var(--radius);cursor:pointer;font-size:12px;color:var(--red);margin-bottom:6px;transition:all .15s}
 .logout-btn:hover{background:var(--red-dim)}
 
+/* ═══ ENGINEERING BAR (V1.0) — sub-module tabs on top + headline KPI of the open page ═══ */
+#eng-bar{display:none;position:sticky;top:0;z-index:40;margin:-12px -16px 16px;padding:10px 16px 0;background:rgba(13,17,23,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+body:not(.embedded) #eng-bar{top:var(--header-h);margin:-24px -24px 18px;padding:10px 24px 0}
+#eng-bar.on{display:block}
+.eng-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.eng-crumb{font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--orange);letter-spacing:.5px;white-space:nowrap}
+.eng-crumb small{color:var(--text3);font-weight:600;margin-left:6px;font-size:10px;letter-spacing:1px}
+.eng-tabs{display:flex;gap:4px;flex-wrap:wrap}
+.eng-tab{padding:7px 13px 9px;border-radius:8px 8px 0 0;font-size:12.5px;font-weight:600;color:var(--text2);cursor:pointer;border:1px solid transparent;border-bottom:none;white-space:nowrap;position:relative;top:1px}
+.eng-tab:hover{color:var(--text);background:var(--bg3)}
+.eng-tab.active{color:var(--orange);background:var(--bg);border-color:var(--border)}
+.eng-tab .sfx{font-size:10px;color:var(--text3);margin-left:1px}
+.eng-tab.active .sfx{color:var(--orange)}
+.eng-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;padding:12px 0}
+.eng-kpi{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:11px 14px;position:relative;overflow:hidden}
+.eng-kpi::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:var(--kc)}
+.eng-kpi .l{font-size:10.5px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.eng-kpi .v{font-family:var(--font-display);font-size:26px;font-weight:700;line-height:1;color:var(--kc)}
+.eng-kpi .v small{font-size:13px;margin-left:2px}
+.eng-kpi .s{font-size:11px;color:var(--text3);margin-top:5px}
+.eng-kpi .s b{color:var(--kc);font-weight:600}
+/* Operation_OPT › System modules */
+.om-vt-sep{font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--text3);text-transform:uppercase;padding:12px 10px 4px;border-top:1px solid var(--border);margin-top:6px}
+.om-sys-path{font-size:10px;color:var(--text3);display:block;margin-top:1px;letter-spacing:.3px}
+#om-sys-frame{width:100%;height:calc(100vh - 230px);min-height:560px;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--bg)}
+
 /* ═══ EMBEDDED MODE ═══ */
 body.embedded #sidebar { display:none !important; }
 body.embedded #topbar  { display:none !important; }
@@ -406,22 +432,26 @@ body.embedded #content {
     Asset ID & Register
   </div>
 
-  <div class="sidebar-section" style="color:var(--orange)">Facility Management</div>
+  <div class="sidebar-section" style="color:var(--orange)">Engineering</div>
   <div class="nav-item" onclick="showView('workrequest')">
     <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12v12H2V2zm2 3v1h8V5H4zm0 3v1h8V8H4zm0 3v1h5v-1H4z"/></svg>
-    Work Request (WR)
+    Work Request_WR
   </div>
   <div class="nav-item" onclick="showView('operation')">
     <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l1.5 3 3.5.5-2.5 2.5.6 3.5L8 9l-3.1 1.5.6-3.5L3 4.5l3.5-.5L8 1z"/></svg>
-    Operation (OPT)
+    Operation_OPT
   </div>
   <div class="nav-item" onclick="showView('ppm')">
     <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 1v4M11 1v4M1 7h14" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
-    Preventive Maint. (PPM)
+    Preventive_PPM
   </div>
   <div class="nav-item" onclick="showView('contract')">
     <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h10v12H3V2zm2 3h6M5 8h6M5 11h4" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
-    MA Contract
+    Service Contract_MA
+  </div>
+  <div class="nav-item" onclick="showView('statutory')">
+    <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M4 1h6l3 3v11H4V1z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 8l1.5 1.5L11 6" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>
+    Statutory Compliance
   </div>
   <div class="nav-item" onclick="showView('inventory')">
     <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M2 12V6l6-4 6 4v6l-6 3-6-3z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 2v13M2 6l6 4 6-4" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
@@ -439,7 +469,7 @@ body.embedded #content {
     <div class="logout-btn" onclick="doLogout()">⬡ ออกจากระบบ</div>
     <div style="color:var(--orange);font-family:var(--font-display);font-size:11px;font-weight:700;margin-bottom:4px">TKO iMATOMs Tech</div>
     <div>iMATOMs Reliability</div>
-    <div style="margin-top:4px">v2.0.0 — 2026</div>
+    <div style="margin-top:4px">V1.0 — 2026</div>
   </div>
 </nav>
 
@@ -460,6 +490,15 @@ body.embedded #content {
   </div>
 
   <div id="content">
+
+    <!-- ══════════════ ENGINEERING BAR (V1.0) — sub-module tabs + headline KPI ══════════════ -->
+    <div id="eng-bar">
+      <div class="eng-top">
+        <div class="eng-crumb">⚙ Engineering<small>HARD SERVICE</small></div>
+        <div class="eng-tabs" id="eng-tabs"></div>
+      </div>
+      <div class="eng-kpis" id="eng-kpis"></div>
+    </div>
 
     <!-- ══════════════ DASHBOARD ══════════════ -->
     <div id="view-dashboard" class="view active">
@@ -529,7 +568,7 @@ body.embedded #content {
     <!-- ══════════════ ASSET REGISTER ══════════════ -->
     <div id="view-assets" class="view">
       <div class="section-header">
-        <div><div class="section-title">🏭 Asset ID & Register</div><div class="section-sub">Asset Register — บริหารจัดการข้อมูลสินทรัพย์ทั้งหมด</div></div>
+        <div><div class="section-title">🏭 Asset Register_AS</div><div class="section-sub">Asset Register — บริหารจัดการข้อมูลสินทรัพย์ทั้งหมด</div></div>
         <div class="flex gap-8">
           <button class="btn btn-secondary btn-sm" onclick="cleanOldDemoAssets()" title="ลบ Asset ที่ ID เป็นรูปแบบเก่า (ไม่มีรหัส Sub-System เช่น VH-AC-01)">🧹 ล้าง ID รูปแบบเก่า</button>
           <button class="btn btn-secondary btn-sm" onclick="openModal('importModal')">📂 Import Excel</button>
@@ -685,7 +724,7 @@ body.embedded #content {
     <div id="view-workrequest" class="view">
       <div class="section-header">
         <div>
-          <div class="section-title">🔧 Work Request System (WR)</div>
+          <div class="section-title">🔧 Work Request_WR</div>
           <div class="section-sub">แจ้งงาน → รับงาน → ดำเนินการ → ปิดงาน → MTTR & Maintainability</div>
         </div>
         <div class="flex gap-8 flex-wrap">
@@ -1008,15 +1047,15 @@ body.embedded #content {
     </div><!-- end view-workrequest -->
     <div id="view-operation" class="view">
       <div class="section-header">
-        <div><div class="section-title">⚙️ Operation System (OM)</div><div class="section-sub">OM Checklist ผ่านมือถือ — Availability &amp; Readiness Monitoring</div></div>
+        <div><div class="section-title">⚙️ Operation_OPT</div><div class="section-sub">OM Checklist ผ่านมือถือ — Availability &amp; Readiness Monitoring · System Modules: Chiller / VRF / iAHU / Generator</div></div>
         <div class="flex gap-8 flex-wrap">
           <button class="btn btn-secondary btn-sm" onclick="openOMScannerStart()">📷 สแกนเข้าทำ OM</button>
           <button class="btn btn-primary btn-sm" onclick="openNewOM()">+ เริ่มทำ OM</button>
         </div>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi green"><div class="kpi-label">Availability (%)</div><div class="kpi-value ff-display text-green" id="om-avail">—</div></div>
+      <div class="kpi-grid" id="om-kpi-grid">
+        <div class="kpi green"><div class="kpi-label">Readiness จาก OM (%)</div><div class="kpi-value ff-display text-green" id="om-avail">—</div></div>
         <div class="kpi blue"><div class="kpi-label">OM วันนี้</div><div class="kpi-value ff-display text-blue" id="om-today">0</div></div>
         <div class="kpi red"><div class="kpi-label">พบผิดปกติ (สร้าง WR แล้ว)</div><div class="kpi-value ff-display text-red" id="om-abnormal">0</div></div>
         <div class="kpi yellow"><div class="kpi-label">รอหัวหน้างานอนุมัติ</div><div class="kpi-value ff-display text-yellow" id="om-pending">0</div></div>
@@ -1033,6 +1072,11 @@ body.embedded #content {
           <div class="tab" onclick="filterOM('history',this)">📖 Asset History</div>
           <div class="tab" onclick="filterOM('summarize',this)">📈 Summarize OM</div>
           <div class="tab" onclick="filterOM('schedule',this)">⚙ OM Setting</div>
+          <div class="om-vt-sep">🏭 System Modules</div>
+          <div class="tab" onclick="filterOM('sys:chiller',this)">❄ Chiller Plant System<span class="om-sys-path">HVAC / AC</span></div>
+          <div class="tab" onclick="filterOM('sys:vrf',this)">🧊 VRF Plant System<span class="om-sys-path">HVAC / AC</span></div>
+          <div class="tab" onclick="filterOM('sys:iahu',this)">🌀 iAHU SMART System<span class="om-sys-path">HVAC / AC</span></div>
+          <div class="tab" onclick="filterOM('sys:generator',this)">⚡ Generator<span class="om-sys-path">ER / GEN</span></div>
         </div>
         <div style="flex:1;min-width:0">
 
@@ -1131,6 +1175,11 @@ body.embedded #content {
             <div id="om-schedule-content"></div>
           </div>
 
+          <!-- System Modules (Chiller / VRF / iAHU / Generator) — แต่ละระบบเป็นไฟล์แยกใน ops/ อัปเดตแยกกันได้ -->
+          <div id="om-sys-view" style="display:none">
+            <iframe id="om-sys-frame" title="Operation_OPT System Module" loading="lazy"></iframe>
+          </div>
+
         </div>
       </div>
     </div>
@@ -1138,7 +1187,7 @@ body.embedded #content {
     <!-- ══════════════ PPM ══════════════ -->
     <div id="view-ppm" class="view">
       <div class="section-header">
-        <div><div class="section-title">📅 Preventive Maintenance (PPM)</div><div class="section-sub">แผน PM → MTBF → Reliability — 2026</div></div>
+        <div><div class="section-title">📅 Preventive_PPM</div><div class="section-sub">แผน PM → MTBF → Reliability — 2026</div></div>
         <div class="flex gap-8 flex-wrap">
           <button class="btn btn-secondary btn-sm" onclick="showView('workrequest')" title="ดู WR ที่เกี่ยวข้อง">🔧 WR</button>
           <button class="btn btn-secondary btn-sm" onclick="openPMQR()">📱 QR PM</button>
@@ -1434,7 +1483,7 @@ body.embedded #content {
     <!-- ══════════════ MA CONTRACT ══════════════ -->
     <div id="view-contract" class="view">
       <div class="section-header">
-        <div><div class="section-title">📄 MA Contract System</div><div class="section-sub">สัญญาบริการ — วันเริ่ม/หมดสัญญา — ประสิทธิภาพผู้รับเหมา — ต่อสัญญา</div></div>
+        <div><div class="section-title">📄 Service Contract_MA</div><div class="section-sub">สัญญาบริการ — วันเริ่ม/หมดสัญญา — ประสิทธิภาพผู้รับเหมา — ต่อสัญญา</div></div>
         <div class="flex gap-8 flex-wrap">
           <button class="btn btn-secondary btn-sm" onclick="openMAVisitModal(null)">🧾 บันทึกการเข้างาน</button>
           <button class="btn btn-primary btn-sm" onclick="openMAContractModal(null)">+ เพิ่มสัญญา MA</button>
@@ -1577,6 +1626,35 @@ body.embedded #content {
     </div>
 
     <!-- ══════════════ INVENTORY ══════════════ -->
+    <!-- ══════════════ STATUTORY COMPLIANCE (V1.0) ══════════════ -->
+    <div id="view-statutory" class="view">
+      <div class="section-header">
+        <div><div class="section-title">📜 Statutory Compliance</div><div class="section-sub">การตรวจสอบตามกฎหมาย — ลิฟต์ · หม้อแปลง · ระบบดับเพลิง · Generator · ถังแรงดัน · ป้ายโฆษณา · ตรวจอาคาร — แจ้งเตือนก่อนครบกำหนด</div></div>
+        <div class="flex gap-8 flex-wrap">
+          <button class="btn btn-primary btn-sm" onclick="statOpen(null)">+ เพิ่มรายการตามกฎหมาย</button>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi blue"><div class="kpi-label">รายการทั้งหมด</div><div class="kpi-value ff-display text-blue" id="stat-total">0</div></div>
+        <div class="kpi green"><div class="kpi-label">ถูกต้อง / ยังไม่ครบกำหนด</div><div class="kpi-value ff-display text-green" id="stat-ok">0</div></div>
+        <div class="kpi yellow"><div class="kpi-label">ใกล้ครบ (≤30 วัน)</div><div class="kpi-value ff-display text-yellow" id="stat-due">0</div></div>
+        <div class="kpi red"><div class="kpi-label">เลยกำหนด</div><div class="kpi-value ff-display text-red" id="stat-over">0</div></div>
+      </div>
+      <div class="filter-bar">
+        <input class="search-input" id="stat-q" placeholder="🔍 ค้นหา รายการ / ระบบ / ผู้ตรวจ..." oninput="renderStatutory()">
+        <select class="form-control" id="stat-f" style="width:170px" onchange="renderStatutory()">
+          <option value="">ทุกสถานะ</option><option value="ok">🟢 ถูกต้อง</option><option value="due">🟡 ใกล้ครบ ≤30 วัน</option><option value="over">🔴 เลยกำหนด</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>รหัส</th><th>รายการตามกฎหมาย</th><th>ระบบ</th><th>ความถี่</th><th>ผู้ตรวจ / หน่วยงาน</th><th>ตรวจล่าสุด</th><th>ครบกำหนด</th><th>เหลือ (วัน)</th><th>สถานะ</th><th>Actions</th></tr></thead>
+          <tbody id="stat-table"></tbody>
+        </table>
+      </div>
+      <div class="text-muted" style="font-size:11px;margin-top:10px">ข้อมูลตัวอย่าง (Demo) — แก้ไข/เพิ่มรายการจริงของอาคารได้ · "บันทึกผลตรวจ" จะเลื่อนวันครบกำหนดถัดไปตามความถี่อัตโนมัติ</div>
+    </div>
+
     <div id="view-inventory" class="view">
       <div class="section-header">
         <div><div class="section-title">📦 Inventory System</div><div class="section-sub">รับเข้า (FIFO) / เบิกจ่าย (WR-PM-MA) — ROP — มูลค่าคงเหลือ — Dead Stock</div></div>
@@ -1980,6 +2058,35 @@ body.embedded #content {
 </div>
 
 <!-- แจ้งงาน WR MODAL (enhanced) -->
+<div class="modal-overlay" id="statModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="stat-m-title">📜 รายการตามกฎหมาย</div>
+      <button class="btn btn-secondary btn-sm btn-icon" onclick="closeModal('statModal')">✕</button>
+    </div>
+    <input type="hidden" id="stat-m-id">
+    <div class="form-group"><label class="form-label">รายการตามกฎหมาย *</label><input class="form-control" id="stat-m-name" placeholder="เช่น ตรวจสอบความปลอดภัยลิฟต์ประจำปี"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">ระบบ</label>
+        <select class="form-control" id="stat-m-sys"><option>Lift</option><option>Electrical / MDB</option><option>Fire Protection</option><option>Generator</option><option>HVAC</option><option>Pressure Vessel</option><option>Building</option><option>Signage</option><option>Water / Sanitary</option><option>Other</option></select></div>
+      <div class="form-group"><label class="form-label">ความถี่ (เดือน)</label><input class="form-control" id="stat-m-freq" type="number" min="1" value="12"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">ผู้ตรวจ / หน่วยงาน</label><input class="form-control" id="stat-m-by" placeholder="เช่น วิศวกรผู้ได้รับใบอนุญาต"></div>
+      <div class="form-group"><label class="form-label">อ้างอิงกฎหมาย / มาตรฐาน</label><input class="form-control" id="stat-m-ref" placeholder="เช่น กฎกระทรวง / มาตรฐาน วสท."></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">ตรวจล่าสุด</label><input class="form-control" id="stat-m-last" type="date"></div>
+      <div class="form-group"><label class="form-label">ครบกำหนดครั้งถัดไป *</label><input class="form-control" id="stat-m-next" type="date"></div>
+    </div>
+    <div class="flex gap-8" style="justify-content:flex-end">
+      <button class="btn btn-danger btn-sm" id="stat-m-del" onclick="statDelete()">🗑 ลบ</button>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('statModal')">ยกเลิก</button>
+      <button class="btn btn-primary btn-sm" onclick="statSave()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="addWRModal">
   <div class="modal modal-lg">
     <div class="modal-header">
@@ -2816,7 +2923,7 @@ const DB = {
 
 // Kinds backed by the generic /api/fm-records/:kind store on the server.
 const FM_RECORD_KINDS = ['ppm','ma','maVisits','inv','invtx',
-  'omRecords','omTemplates','omSchedule','ppmTemplates','assets','techNames','assetGroups','inspections'];
+  'omRecords','omTemplates','omSchedule','ppmTemplates','assets','techNames','assetGroups','inspections','statutory'];
 
 const _kindSyncTimers = {};
 function syncKindToBackend(kind, items){
@@ -6254,8 +6361,11 @@ function renderOM(){
   setTabBadge('tab-badge-om-evaluate',pendingCount);
 
   // Views visibility
-  const views=['om-main-view','om-plan-view','om-evaluate-view','om-templates-view','om-history-view','om-summarize-view','om-schedule-view'];
+  const views=['om-main-view','om-plan-view','om-evaluate-view','om-templates-view','om-history-view','om-summarize-view','om-schedule-view','om-sys-view'];
   views.forEach(id=>document.getElementById(id).style.display='none');
+  const omSys=String(omTabFilter).indexOf('sys:')===0;
+  document.getElementById('om-kpi-grid').style.display=omSys?'none':'';
+  if(omSys){ document.getElementById('om-sys-view').style.display='block'; omSysOpen(omTabFilter.slice(4)); return; }
   if(omTabFilter==='plan'){ document.getElementById('om-plan-view').style.display='block'; renderOMPlan(); return; }
   if(omTabFilter==='templates'){ document.getElementById('om-templates-view').style.display='block'; return; }
   if(omTabFilter==='history'){ document.getElementById('om-history-view').style.display='block'; populateOMHistorySelect(); return; }
@@ -9088,9 +9198,183 @@ document.querySelectorAll('input[type="datetime-local"]').forEach(el => {
   el.value = now.toISOString().slice(0,16);
 });
 
+// ═══════════════════════════════════════════════════════════════════════
+//  V1.0 · RELIABILITY › ENGINEERING
+//  แถบ Module ย่อยด้านบน (AS / WR / OPT / PPM / MA / Statutory) + KPI หลัก
+//  ของหน้าที่เปิดอยู่เท่านั้น · Statutory Compliance · System Modules ใน OPT
+// ═══════════════════════════════════════════════════════════════════════
+const ENG_TABS=[
+  {v:'assets',l:'Asset Register',s:'_AS'},
+  {v:'workrequest',l:'Work Request',s:'_WR'},
+  {v:'operation',l:'Operation',s:'_OPT'},
+  {v:'ppm',l:'Preventive',s:'_PPM'},
+  {v:'contract',l:'Service Contract',s:'_MA'},
+  {v:'statutory',l:'Statutory Compliance',s:''}
+];
+function engName(v){const t=ENG_TABS.find(x=>x.v===v);return t?t.l+t.s:null;}
+function engEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+Object.assign(viewTitles,{assets:'Asset Register_AS',workrequest:'Work Request_WR',operation:'Operation_OPT',ppm:'Preventive_PPM',contract:'Service Contract_MA',statutory:'Statutory Compliance'});
+
+// card: value + target + where the number comes from (เหมือนการ์ด KPI มาตรฐาน)
+function engCard(label,val,unit,target,src,lv){
+  const c=lv==='ok'?'var(--green)':lv==='warn'?'var(--yellow)':lv==='bad'?'var(--red)':'var(--blue)';
+  return `<div class="eng-kpi" style="--kc:${c}"><div class="l">${engEsc(label)}</div><div class="v">${val}${unit?`<small>${engEsc(unit)}</small>`:''}</div><div class="s">${engEsc(target)}${src?` · <b>${engEsc(src)}</b>`:''}</div></div>`;
+}
+const engHi=(v,ok,warn)=>v>=ok?'ok':v>=warn?'warn':'bad';   // higher is better
+const engLo=(v,ok,warn)=>v<=ok?'ok':v<=warn?'warn':'bad';   // lower is better
+function engKpis(v){
+  const done=w=>w.status==='closed'||w.status==='approved';
+  if(v==='assets'){
+    const n=assets.length,red=assets.filter(a=>a.status==='red').length,up=n?(n-red)/n*100:100;
+    return engCard('สินทรัพย์ทั้งหมด',n.toLocaleString(),'รายการ','Critical (แดง) '+red+' รายการ','Asset Register','')+
+           engCard('Asset Uptime',up.toFixed(1),'%','≥ 95%','สถานะสินทรัพย์',engHi(up,95,85));
+  }
+  if(v==='workrequest'){
+    const m=workRequests.filter(w=>done(w)&&w.mttr).map(w=>parseFloat(w.mttr)).filter(x=>!isNaN(x));
+    const mttr=m.length?m.reduce((s,x)=>s+x,0)/m.length:0;
+    const maint=mttr>0?(1-Math.exp(-8/mttr))*100:100;
+    const open=workRequests.filter(w=>!done(w)&&w.status!=='cancelled').length;
+    return engCard('Maintainability',maint.toFixed(1),'%','≥ 90% (ซ่อมเสร็จใน 8 ชม.)','Work Request',engHi(maint,90,70))+
+           engCard('MTTR',mttr.toFixed(1),'h','≤ 4 h','Work Request',engLo(mttr,4,8))+
+           engCard('Open Work Request',open,'','งานที่ยังไม่ปิด','Work Request',open?'warn':'ok');
+  }
+  if(v==='operation'){
+    const a=computeAvailability(workRequests,30);
+    return engCard('Availability',a.pct.toFixed(1),'%','≥ 98% · Downtime '+a.downtimeHr+' h / 30 วัน','Operation',engHi(a.pct,98,95));
+  }
+  if(v==='ppm'){
+    const mt=ppmList.filter(p=>p.mtbf).map(p=>p.mtbf),mtbf=mt.length?mt.reduce((s,x)=>s+x,0)/mt.length:0;
+    const rel=mtbf>0?Math.exp(-8760/mtbf)*100:0;
+    const dn=ppmList.filter(p=>p.status==='done').length,ov=ppmList.filter(p=>p.status==='overdue').length;
+    const comp=(dn+ov)?dn/(dn+ov)*100:100;
+    return engCard('Reliability',mtbf?rel.toFixed(1):'—','%','≥ 90% (รอบ 1 ปี)','PM Plan',mtbf?engHi(rel,90,70):'')+
+           engCard('MTBF',mtbf?Math.round(mtbf).toLocaleString():'—','h','≥ 500 h','PM Plan',mtbf?engHi(mtbf,500,250):'')+
+           engCard('PM Compliance',comp.toFixed(0),'%','≥ 95% · ค้าง '+ov+' งาน','PM Plan',engHi(comp,95,80));
+  }
+  if(v==='contract'){
+    const n=maList.length,ok=maList.filter(m=>m.status==='active'||m.status==='expiring').length;
+    const exp=maList.filter(m=>m.status==='expiring').length,pct=n?ok/n*100:100;
+    return engCard('Contract Coverage',pct.toFixed(0),'%','100% · ใกล้หมด '+exp+' สัญญา','Service Contract',engHi(pct,100,90));
+  }
+  if(v==='statutory'){
+    const L=statList(),over=L.filter(x=>statDays(x)<0).length,due=L.filter(x=>{const d=statDays(x);return d>=0&&d<=30;}).length;
+    const pct=L.length?(L.length-over)/L.length*100:100;
+    return engCard('Statutory Compliance',pct.toFixed(0),'%','100% · ใกล้ครบ '+due+' · เลยกำหนด '+over,'ตามกฎหมาย',engHi(pct,100,90));
+  }
+  return '';
+}
+let _engView=null;
+function engBarSync(v){
+  const bar=document.getElementById('eng-bar');if(!bar)return;
+  const name=engName(v);_engView=name?v:null;
+  bar.classList.toggle('on',!!name);
+  if(!name)return;
+  document.getElementById('eng-tabs').innerHTML=ENG_TABS.map(t=>`<div class="eng-tab${t.v===v?' active':''}" onclick="showView('${t.v}')">${t.l}<span class="sfx">${t.s}</span></div>`).join('');
+  try{document.getElementById('eng-kpis').innerHTML=engKpis(v);}catch(e){console.warn('eng kpi',e);}
+  document.getElementById('topbar-breadcrumb').textContent='TKO iMATOMs › Reliability › Engineering › '+name;
+}
+setInterval(()=>{if(_engView){try{document.getElementById('eng-kpis').innerHTML=engKpis(_engView);}catch(e){}}},10000);
+
+// ── Statutory Compliance (เก็บใน DB 'statutory' → /fm-records/statutory) ──
+function statAddMonths(iso,m){const d=iso?new Date(iso):new Date();d.setMonth(d.getMonth()+(+m||12));return d.toISOString().slice(0,10);}
+function statSeed(){
+  const t=new Date(),dd=n=>{const d=new Date(t.getTime()+n*864e5);return d.toISOString().slice(0,10);};
+  const S=[['ตรวจสอบความปลอดภัยลิฟต์ประจำปี','Lift',12,45,'วิศวกรเครื่องกลผู้ได้รับใบอนุญาต','กฎหมายควบคุมอาคาร / ความปลอดภัยลิฟต์'],
+    ['ตรวจสอบระบบไฟฟ้า หม้อแปลง & MDB ประจำปี','Electrical / MDB',12,-10,'วิศวกรไฟฟ้าผู้ได้รับใบอนุญาต','มาตรฐานการติดตั้งทางไฟฟ้า'],
+    ['ทดสอบระบบแจ้งเหตุเพลิงไหม้ & Sprinkler ประจำปี','Fire Protection',12,20,'ผู้รับเหมา Fire System','มาตรฐานระบบป้องกันอัคคีภัย'],
+    ['ตรวจถังดับเพลิงประจำเดือน','Fire Protection',1,12,'ช่างประจำอาคาร','มาตรฐานระบบป้องกันอัคคีภัย'],
+    ['ทดสอบ Generator Load Bank ประจำปี','Generator',12,120,'ผู้รับเหมา Generator','มาตรฐานระบบไฟฟ้าฉุกเฉิน'],
+    ['ตรวจสอบถังแรงดัน / ถังลมอัด','Pressure Vessel',12,200,'วิศวกรเครื่องกลผู้ได้รับใบอนุญาต','ความปลอดภัยภาชนะรับแรงดัน'],
+    ['ตรวจสอบอาคารประจำปี','Building',12,75,'ผู้ตรวจสอบอาคาร','กฎหมายควบคุมอาคาร'],
+    ['ตรวจสอบโครงสร้างป้ายขนาดใหญ่','Signage',12,160,'ผู้ตรวจสอบอาคาร','กฎหมายควบคุมอาคาร'],
+    ['รายงานคุณภาพน้ำทิ้งประจำเดือน','Water / Sanitary',1,8,'ห้องปฏิบัติการภายนอก','กฎหมายสิ่งแวดล้อม / น้ำทิ้ง'],
+    ['ทดสอบระบบป้องกันฟ้าผ่า','Electrical / MDB',12,240,'วิศวกรไฟฟ้าผู้ได้รับใบอนุญาต','มาตรฐานระบบป้องกันฟ้าผ่า'],
+    ['ตรวจเชื้อ Legionella หอผึ่งเย็น','HVAC',3,28,'ห้องปฏิบัติการภายนอก','แนวทางสาธารณสุข / IAQ']];
+  return S.map((x,i)=>({id:'ST-'+String(i+1).padStart(3,'0'),name:x[0],sys:x[1],freq:x[2],next:dd(x[3]),last:statAddMonths(dd(x[3]),-x[2]),by:x[4],ref:x[5],demo:true}));
+}
+let statutoryList=null;
+function statList(){
+  if(!statutoryList){statutoryList=DB.get('statutory',[]);if(!statutoryList.length){statutoryList=statSeed();DB.set('statutory',statutoryList);}}
+  return statutoryList;
+}
+function statDays(x){if(!x.next)return 9999;const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(x.next)-t)/864e5);}
+function statState(x){const d=statDays(x);return d<0?'over':d<=30?'due':'ok';}
+function renderStatutory(){
+  const L=statList(),q=(document.getElementById('stat-q')?.value||'').toLowerCase(),f=document.getElementById('stat-f')?.value||'';
+  document.getElementById('stat-total').textContent=L.length;
+  document.getElementById('stat-ok').textContent=L.filter(x=>statState(x)==='ok').length;
+  document.getElementById('stat-due').textContent=L.filter(x=>statState(x)==='due').length;
+  document.getElementById('stat-over').textContent=L.filter(x=>statState(x)==='over').length;
+  const rows=L.filter(x=>(!f||statState(x)===f)&&(!q||[x.name,x.sys,x.by,x.ref,x.id].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>statDays(a)-statDays(b));
+  const B={ok:'<span class="badge badge-green">🟢 ถูกต้อง</span>',due:'<span class="badge badge-yellow">🟡 ใกล้ครบ</span>',over:'<span class="badge badge-red">🔴 เลยกำหนด</span>'};
+  const D=s=>s?new Date(s).toLocaleDateString('th-TH',{day:'2-digit',month:'short',year:'2-digit'}):'—';
+  document.getElementById('stat-table').innerHTML=rows.length?rows.map(x=>{const d=statDays(x),s=statState(x);
+    return `<tr><td><span class="tag">${engEsc(x.id)}</span></td><td><div class="fw-600">${engEsc(x.name)}</div><div class="text-muted" style="font-size:11px">${engEsc(x.ref||'')}</div></td><td>${engEsc(x.sys)}</td><td>ทุก ${engEsc(x.freq)} เดือน</td><td>${engEsc(x.by||'—')}</td><td>${D(x.last)}</td><td>${D(x.next)}</td>
+      <td style="font-family:var(--font-mono);color:${s==='over'?'var(--red)':s==='due'?'var(--yellow)':'var(--text2)'}">${d===9999?'—':d}</td><td>${B[s]}</td>
+      <td style="white-space:nowrap"><button class="btn btn-success btn-sm" onclick="statRenew('${engEsc(x.id)}')" title="บันทึกว่าตรวจแล้ววันนี้ — เลื่อนครบกำหนดถัดไปตามความถี่">✔ บันทึกผลตรวจ</button> <button class="btn btn-secondary btn-sm" onclick="statOpen('${engEsc(x.id)}')">✏</button></td></tr>`;}).join('')
+    :'<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:24px">ไม่พบรายการ</td></tr>';
+  if(_engView==='statutory')document.getElementById('eng-kpis').innerHTML=engKpis('statutory');
+}
+function statOpen(id){
+  const x=id?statList().find(r=>r.id===id):null;
+  document.getElementById('stat-m-title').textContent=x?'✏ แก้ไข '+x.id:'📜 เพิ่มรายการตามกฎหมาย';
+  document.getElementById('stat-m-id').value=x?x.id:'';
+  document.getElementById('stat-m-name').value=x?x.name:'';
+  document.getElementById('stat-m-sys').value=x?x.sys:'Lift';
+  document.getElementById('stat-m-freq').value=x?x.freq:12;
+  document.getElementById('stat-m-by').value=x?(x.by||''):'';
+  document.getElementById('stat-m-ref').value=x?(x.ref||''):'';
+  document.getElementById('stat-m-last').value=x?(x.last||''):'';
+  document.getElementById('stat-m-next').value=x?(x.next||''):'';
+  document.getElementById('stat-m-del').style.display=x?'':'none';
+  document.getElementById('statModal').classList.add('open');
+}
+function statSave(){
+  const g=k=>document.getElementById('stat-m-'+k).value.trim();
+  const name=g('name');if(!name){alert('กรุณาใส่ชื่อรายการ');return;}
+  const freq=Math.max(1,parseInt(g('freq'),10)||12),last=g('last');
+  const next=g('next')||(last?statAddMonths(last,freq):'');
+  if(!next){alert('กรุณาใส่วันครบกำหนด (หรือวันตรวจล่าสุด)');return;}
+  const L=statList(),id=g('id');
+  const rec={id:id||('ST-'+String(L.reduce((m,x)=>Math.max(m,parseInt(String(x.id).replace(/\D/g,''),10)||0),0)+1).padStart(3,'0')),
+    name,sys:g('sys'),freq,by:g('by'),ref:g('ref'),last,next};
+  const i=L.findIndex(x=>x.id===rec.id);if(i>=0)L[i]=rec;else L.push(rec);
+  DB.set('statutory',L);closeModal('statModal');renderStatutory();
+}
+function statDelete(){
+  const id=document.getElementById('stat-m-id').value;if(!id||!confirm('ลบรายการ '+id+' ?'))return;
+  statutoryList=statList().filter(x=>x.id!==id);DB.set('statutory',statutoryList);closeModal('statModal');renderStatutory();
+}
+function statRenew(id){
+  const x=statList().find(r=>r.id===id);if(!x)return;
+  if(!confirm('บันทึกว่า "'+x.name+'" ตรวจแล้ววันนี้?\nครบกำหนดถัดไปจะเลื่อนไป '+x.freq+' เดือน'))return;
+  x.last=new Date().toISOString().slice(0,10);x.next=statAddMonths(x.last,x.freq);delete x.demo;
+  DB.set('statutory',statList());renderStatutory();
+}
+loadKindFromBackend('statutory').then(rows=>{if(rows&&rows.length){statutoryList=rows;if(document.getElementById('view-statutory')?.classList.contains('active'))renderStatutory();}});
+
+// ── Operation_OPT › System Modules (ไฟล์แยกใน ops/ — อัปเดตแต่ละระบบได้โดยไม่กระทบกัน) ──
+const OM_SYS={chiller:'ops/chiller.html',vrf:'ops/vrf.html',iahu:'ops/iahu.html',generator:'ops/generator.html'};
+function omSysOpen(k){
+  const f=document.getElementById('om-sys-frame'),src=OM_SYS[k];if(!f||!src)return;
+  if(f.dataset.k!==k){f.dataset.k=k;f.src=src+'?embedded=true';}
+}
+
+// showView เดิม + แถบ Engineering + Statutory + แจ้งหน้าหลักให้เปลี่ยนชื่อหัวข้อ
+(function(){
+  const _sv=showView;
+  showView=function(name){
+    _sv(name);
+    if(name==='statutory')renderStatutory();
+    engBarSync(name);
+    try{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'imatoms-rel-view',view:name,title:engName(name)||viewTitles[name]||name,eng:!!engName(name)},'*');}catch(e){}
+  };
+})();
+
 // ═══ EMBEDDED MODE ═══
 (function(){
-  if(window.location.search.includes('embedded=true') || 
+  if(window.location.search.includes('embedded=true') ||
      window.self !== window.top){
     document.body.classList.add('embedded');
   }

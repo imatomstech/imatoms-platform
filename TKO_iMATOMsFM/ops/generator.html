@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generator — iMATOMs Operation_OPT</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="ops-core.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ER / GEN / Generator — demo model
+   2 standby diesel generators on AUTO (ATS). Weekly no-load test every Monday
+   10:00 (15 min) · monthly load test the first Monday of the month. */
+(function () {
+  var C = OPS.clamp, esc = OPS.esc;
+  var DAY = 864e5;
+
+  function lastMondays(n) {
+    var d = new Date(); d.setHours(10, 0, 0, 0);
+    var back = (d.getDay() + 6) % 7; if (back === 0 && new Date().getHours() < 10) back = 7;
+    d = new Date(d.getTime() - back * DAY);
+    var out = []; for (var i = 0; i < n; i++) out.push(new Date(d.getTime() - i * 7 * DAY)); return out;
+  }
+
+  function init(R) {
+    var gens = [
+      { name: 'GEN-01', kva: 1250, tankL: 5000, fuelPct: 86, lph: 195, batt: 26.4, runH: 1462 },
+      { name: 'GEN-02', kva: 800,  tankL: 3000, fuelPct: 71, lph: 128, batt: 24.4, runH: 958, battWeak: true }
+    ];
+    var log = [];
+    lastMondays(8).forEach(function (d, i) {
+      gens.forEach(function (g) {
+        var load = d.getDate() <= 7;                    // first Monday = monthly load test
+        log.push({ date: d, gen: g.name, type: load ? 'Load Test 50%' : 'No-load Test', min: load ? 30 : 15,
+          v: 398 + Math.round(R() * 6), hz: (49.9 + R() * 0.2).toFixed(1), load: load ? 48 + Math.round(R() * 6) : 0,
+          result: g.battWeak && i === 0 ? 'Pass*' : 'Pass', note: g.battWeak && i === 0 ? 'แรงดันแบตขณะ crank ตก 18.9 V' : '' });
+      });
+    });
+    return { gens: gens, log: log };
+  }
+
+  function compute(s, h, R) {
+    var now = new Date(), testing = now.getDay() === 1 && h >= 10 && h < 10.25;
+    var rows = [], ready = 0, minB = 99, autonomy = 1e9, kpi = {};
+    s.gens.forEach(function (g, i) {
+      var charge = 0.25 * Math.sin((h / 24) * Math.PI * 2) + 0.15 * (R() - 0.5);
+      var b = g.batt + charge, run = testing && i === 0;
+      var r = { name: g.name, kva: g.kva, mode: 'AUTO', status: run ? 'Test' : (b < 24.5 ? 'Warning' : 'Standby'),
+        fuel: g.fuelPct, fuelL: g.tankL * g.fuelPct / 100, batt: b, cool: run ? 78 + 4 * R() : 42 + 3 * R(),
+        oil: run ? 4.1 + 0.3 * R() : 0, runH: g.runH, auton: g.tankL * g.fuelPct / 100 / g.lph };
+      if (b >= 24.5 && g.fuelPct >= 50) ready++;
+      minB = Math.min(minB, b); autonomy = Math.min(autonomy, r.auton);
+      kpi['b' + (i + 1)] = b;
+      rows.push(r);
+    });
+    var tests = s.log.filter(function (x) { return (Date.now() - x.date.getTime()) < 28 * DAY; });
+    kpi.ready = ready / s.gens.length * 100; kpi.auton = autonomy; kpi.minB = minB;
+    kpi.tests = tests.length / 2 + ' / 4'; kpi.mains = 'ปกติ (MEA)';
+    var nx = lastMondays(1)[0]; nx = new Date(nx.getTime() + 7 * DAY);
+    kpi.next = nx.toLocaleDateString('th-TH', { day: '2-digit', month: 'short' }) + ' 10:00';
+    return { rows: rows, kpi: kpi };
+  }
+
+  OPS.page({
+    key: 'gen', seed: 1104, color: '#EF4444', icon: '⚡',
+    title: 'Generator',
+    path: 'Reliability › Engineering › Operation_OPT › <b>ER / GEN / Generator</b>',
+    init: init, compute: compute,
+    kpis: [
+      { id: 'ready', label: 'Readiness', unit: '%', dec: 0, target: '100%', level: function (v) { return v >= 100 ? 'ok' : v >= 50 ? 'warn' : 'bad'; } },
+      { id: 'auton', label: 'Fuel Autonomy (75% load)', unit: 'ชม.', dec: 1, target: '≥ 12 ชม.', level: function (v) { return v >= 12 ? 'ok' : v >= 8 ? 'warn' : 'bad'; } },
+      { id: 'minB', label: 'Battery ต่ำสุด', unit: 'V', dec: 1, target: '≥ 24.5 V (ระบบ 24 V)', level: function (v) { return v >= 24.5 ? 'ok' : v >= 24 ? 'warn' : 'bad'; } },
+      { id: 'tests', label: 'Weekly Test (4 สัปดาห์)', target: '4 / 4' },
+      { id: 'mains', label: 'ไฟหลัก (Utility)' },
+      { id: 'next', label: 'ทดสอบครั้งถัดไป' }
+    ],
+    columns: [
+      { k: 'name', label: 'Generator' }, { k: 'kva', label: 'Rating', unit: 'kVA', num: true }, { k: 'mode', label: 'Mode' }, { k: 'status', label: 'สถานะ' },
+      { k: 'fuel', label: 'Fuel', unit: '%', cell: function (r) { var c = r.fuel >= 70 ? '#22C55E' : r.fuel >= 50 ? '#EAB308' : '#EF4444'; return '<div style="display:flex;gap:8px;align-items:center"><div class="bar"><i style="width:' + r.fuel + '%;background:' + c + '"></i></div>' + r.fuel + '%</div>'; } },
+      { k: 'fuelL', label: 'Fuel', unit: 'L', num: true, dec: 0 }, { k: 'auton', label: 'Autonomy', unit: 'h', num: true, dec: 1 },
+      { k: 'batt', label: 'Battery', unit: 'V', num: true, dec: 1, level: function (r) { return r.batt < 24 ? 'bad' : r.batt < 24.5 ? 'warn' : ''; } },
+      { k: 'cool', label: 'Coolant', unit: '°C', num: true, dec: 0 }, { k: 'oil', label: 'Oil', unit: 'bar', num: true, dec: 1 },
+      { k: 'runH', label: 'Run Hours', unit: 'h', num: true }
+    ],
+    trend: { title: 'Battery Voltage (Charger)', y: 'V',
+      series: [{ k: 'b1', label: 'GEN-01 Battery (V)', color: '#EF4444' }, { k: 'b2', label: 'GEN-02 Battery (V)', color: '#EAB308' }] },
+    alarms: function (s) {
+      var a = [];
+      s.rows.forEach(function (r) {
+        if (r.batt < 24.5) a.push({ sev: 'high', title: r.name + ' — Battery ต่ำ', detail: r.batt.toFixed(1) + ' V — ตรวจ Charger / เปลี่ยนแบตเตอรี่ · เปิด WR' });
+        if (r.fuel < 75) a.push({ sev: 'low', title: r.name + ' — ระดับน้ำมัน ' + r.fuel + '%', detail: 'แนะนำสั่งเติมให้ ≥ 80% (Autonomy ' + r.auton.toFixed(1) + ' ชม.)' });
+        if (r.status === 'Test') a.push({ sev: 'low', title: r.name + ' — กำลังทดสอบ (Weekly test)', detail: 'Coolant ' + r.cool.toFixed(0) + ' °C · Oil ' + r.oil.toFixed(1) + ' bar' });
+      });
+      return a;
+    },
+    extra: function (snap, st) {
+      return '<div class="card"><div class="ct">🧪 บันทึกการทดสอบ Generator<span>8 สัปดาห์ล่าสุด · ทุกวันจันทร์ 10:00</span></div><div class="tw"><table><thead><tr>' +
+        '<th>วันที่</th><th>Generator</th><th>ประเภท</th><th class="n">เวลา (นาที)</th><th class="n">Load (%)</th><th class="n">Voltage (V)</th><th class="n">Freq (Hz)</th><th>ผล</th><th>หมายเหตุ</th></tr></thead><tbody>' +
+        st.log.map(function (x) {
+          return '<tr><td>' + x.date.toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: '2-digit' }) + '</td><td>' + esc(x.gen) + '</td><td>' + esc(x.type) + '</td>' +
+            '<td class="n">' + x.min + '</td><td class="n">' + (x.load || '—') + '</td><td class="n">' + x.v + '</td><td class="n">' + x.hz + '</td>' +
+            '<td><span class="st ' + (x.result === 'Pass' ? 'st-Running' : 'st-Warning') + '">' + esc(x.result) + '</span></td><td>' + esc(x.note || '—') + '</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+    }
+  });
+})();
+</script>
+</body>
+</html>

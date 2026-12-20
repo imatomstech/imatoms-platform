@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chiller Plant System — iMATOMs Operation_OPT</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="ops-core.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* HVAC / AC / Chiller Plant System — demo model
+   3 × 500 TR water-cooled chillers + CHW pumps + CDW pumps + cooling towers.
+   Staging: run the fewest chillers that keep each one ≤ 90 % load. */
+(function () {
+  var P = OPS.loadProfile, C = OPS.clamp, CAP = 500, DESIGN = 1150;
+
+  function init() {
+    var eq = [];
+    for (var i = 1; i <= 3; i++) eq.push({ name: 'CH-0' + i, type: 'Chiller 500 TR' });
+    for (i = 1; i <= 3; i++) eq.push({ name: 'CHWP-0' + i, type: 'CHW Pump 22 kW' });
+    for (i = 1; i <= 3; i++) eq.push({ name: 'CDWP-0' + i, type: 'CDW Pump 30 kW' });
+    for (i = 1; i <= 3; i++) eq.push({ name: 'CT-0' + i, type: 'Cooling Tower 15 kW' });
+    return { eq: eq, warnEquip: 'CDWP-02' };   // demo: one pump with a vibration warning
+  }
+
+  function compute(s, h, R) {
+    var prof = P(h);
+    var load = DESIGN * prof * (0.97 + 0.06 * R());
+    var n = C(Math.ceil(load / (CAP * 0.9)), 1, 3);
+    var plr = load / (n * CAP);
+    var wb = 24.5 + 3.5 * prof + 0.4 * R();          // outdoor wet-bulb °C
+    var cdwIn = wb + 3.6 + 0.3 * R();                 // CT approach
+    var kwtr = 0.52 + 0.75 * Math.pow(plr - 0.78, 2) + (cdwIn - 29.5) * 0.018 + 0.02 * R();
+    var chws = 6.7 + 0.25 * (R() - 0.5) + (plr > 0.95 ? 0.6 : 0);
+    var dT = 5.8 * Math.pow(C(plr, 0.2, 1.1), 0.25) - 0.2 + 0.3 * (R() - 0.5);
+    var chwr = chws + dT, cdwOut = cdwIn + 4.8 * plr + 0.6;
+    var pump = function (kw) { return kw * Math.pow(0.55 + 0.45 * plr, 3) * (0.97 + 0.06 * R()); };
+    var ctHz = C(32 + 18 * plr, 30, 50), ctKw = 15 * Math.pow(ctHz / 50, 3);
+    var rows = [], plantKw = 0, chKw = 0;
+
+    s.eq.forEach(function (e) {
+      var idx = +e.name.slice(-1), run = idx <= n, r = { name: e.name, type: e.type, status: run ? 'Running' : 'Standby' };
+      if (e.name.indexOf('CH-') === 0 && run) {
+        r.load = plr * 100; r.kw = plr * CAP * kwtr; r.t1 = chws; r.t2 = chwr; r.eff = kwtr; chKw += r.kw;
+      } else if (e.name.indexOf('CHWP') === 0 && run) { r.load = plr * 100; r.kw = pump(22); r.hz = 30 + 20 * plr; }
+      else if (e.name.indexOf('CDWP') === 0 && run) { r.load = plr * 100; r.kw = pump(30); r.hz = 32 + 18 * plr; r.t1 = cdwIn; r.t2 = cdwOut; }
+      else if (e.name.indexOf('CT-') === 0 && run) { r.load = ctHz * 2; r.kw = ctKw; r.hz = ctHz; r.t1 = cdwOut; r.t2 = cdwIn; }
+      if (run && e.name === s.warnEquip) r.status = 'Warning';
+      if (r.kw) plantKw += r.kw;
+      rows.push(r);
+    });
+    return { rows: rows, n: n,
+      kpi: { load: load, plantKw: plantKw, plantEff: plantKw / load, chEff: chKw / load, cop: 3.517 / (chKw / load),
+        chws: chws, dT: dT, running: n + ' / 3', cdwIn: cdwIn } };
+  }
+
+  function lv(ok, warn) { return function (v) { return v <= ok ? 'ok' : v <= warn ? 'warn' : 'bad'; }; }
+
+  OPS.page({
+    key: 'chiller', seed: 501, color: '#06B6D4', icon: '❄',
+    title: 'Chiller Plant System',
+    path: 'Reliability › Engineering › Operation_OPT › <b>HVAC / AC / Chiller Plant System</b>',
+    init: init, compute: compute,
+    kpis: [
+      { id: 'load', label: 'Cooling Load', unit: 'TR', dec: 0 },
+      { id: 'running', label: 'Chiller Running', target: 'ตามโหลด (≤90%/เครื่อง)' },
+      { id: 'plantEff', label: 'Plant Efficiency', unit: 'kW/TR', dec: 3, target: '≤ 0.850', level: lv(0.85, 0.95) },
+      { id: 'chEff', label: 'Chiller Efficiency', unit: 'kW/TR', dec: 3, target: '≤ 0.650', level: lv(0.65, 0.75) },
+      { id: 'cop', label: 'Chiller COP', dec: 2, target: '≥ 5.4', level: function (v) { return v >= 5.4 ? 'ok' : v >= 4.7 ? 'warn' : 'bad'; } },
+      { id: 'plantKw', label: 'Plant Power', unit: 'kW', dec: 0 },
+      { id: 'chws', label: 'CHW Supply', unit: '°C', dec: 1, target: '6.7 ± 0.5', level: function (v) { return Math.abs(v - 6.7) <= 0.5 ? 'ok' : Math.abs(v - 6.7) <= 1 ? 'warn' : 'bad'; } },
+      { id: 'dT', label: 'CHW ΔT', unit: '°C', dec: 1, target: '≥ 5.0', level: function (v) { return v >= 5 ? 'ok' : v >= 4.2 ? 'warn' : 'bad'; } }
+    ],
+    columns: [
+      { k: 'name', label: 'อุปกรณ์' }, { k: 'type', label: 'ประเภท' }, { k: 'status', label: 'สถานะ' },
+      { k: 'load', label: 'Load', unit: '%', num: true, dec: 0 }, { k: 'kw', label: 'Power', unit: 'kW', num: true, dec: 1 },
+      { k: 't1', label: 'Supply / In', unit: '°C', num: true, dec: 1 }, { k: 't2', label: 'Return / Out', unit: '°C', num: true, dec: 1 },
+      { k: 'eff', label: 'kW/TR', num: true, dec: 3, level: function (r) { return r.eff > 0.75 ? 'bad' : r.eff > 0.65 ? 'warn' : ''; } },
+      { k: 'hz', label: 'VSD', unit: 'Hz', num: true, dec: 1 }
+    ],
+    trend: { title: 'Cooling Load vs Plant Efficiency', y: 'TR', y2: 'kW/TR',
+      series: [{ k: 'load', label: 'Cooling Load (TR)', color: '#06B6D4', fill: true }, { k: 'plantEff', label: 'Plant kW/TR', color: '#F97316', axis: 'y2' }] },
+    alarms: function (s, st) {
+      var a = [];
+      if (s.kpi.plantEff > 0.95) a.push({ sev: 'high', title: 'Plant efficiency ต่ำ', detail: 'kW/TR = ' + s.kpi.plantEff.toFixed(3) + ' (เป้า ≤ 0.850) — ตรวจ CDW temp / การ staging' });
+      if (s.kpi.dT < 4.5) a.push({ sev: 'medium', title: 'Low ΔT syndrome', detail: 'CHW ΔT = ' + s.kpi.dT.toFixed(1) + ' °C — ตรวจวาล์ว AHU / bypass' });
+      if (s.kpi.chws > 7.5) a.push({ sev: 'high', title: 'CHW Supply สูงกว่าค่าตั้ง', detail: s.kpi.chws.toFixed(1) + ' °C — โหลดเกินกำลังเครื่องที่เดินอยู่' });
+      if (s.rows.some(function (r) { return r.name === st.warnEquip && r.status === 'Warning'; }))
+        a.push({ sev: 'medium', title: st.warnEquip + ' — Vibration สูง', detail: 'ค่าการสั่น 7.2 mm/s (เกณฑ์ 4.5) — แนะนำเปิด WR ตรวจ Coupling/Bearing' });
+      if (s.kpi.cdwIn > 32) a.push({ sev: 'low', title: 'CDW entering สูง', detail: s.kpi.cdwIn.toFixed(1) + ' °C — ตรวจ Cooling Tower fill / fan' });
+      return a;
+    },
+    extra: function (snap, st) {
+      var now = new Date().getHours(), kwh = 0, trh = 0;
+      for (var h = 0; h <= now; h++) { var x = compute(st, h, OPS.rng(501 * 131 + h * 977)); kwh += x.kpi.plantKw; trh += x.kpi.load; }
+      return '<div class="card"><div class="ct">⚡ สรุปพลังงานวันนี้<span>00:00 – ' + now + ':00</span></div>' +
+        '<div class="kg" style="margin:0">' +
+        '<div class="k" style="--kc:#06B6D4"><div class="l">Cooling Energy</div><div class="v">' + OPS.fmt(trh, 0) + '<small>TR-h</small></div></div>' +
+        '<div class="k" style="--kc:#F97316"><div class="l">Plant Energy</div><div class="v">' + OPS.fmt(kwh, 0) + '<small>kWh</small></div></div>' +
+        '<div class="k" style="--kc:#22C55E"><div class="l">Avg Plant kW/TR</div><div class="v">' + (kwh / trh).toFixed(3) + '</div></div>' +
+        '<div class="k" style="--kc:#A855F7"><div class="l">ค่าไฟประมาณ (4.5 ฿/kWh)</div><div class="v">' + OPS.fmt(kwh * 4.5, 0) + '<small>฿</small></div></div>' +
+        '</div></div>';
+    }
+  });
+})();
+</script>
+</body>
+</html>

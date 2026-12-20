@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iAHU SMART System — iMATOMs Operation_OPT</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="ops-core.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* HVAC / AC / iAHU SMART System — demo model
+   SMART mode trims fan speed (VSD) and CHW valve to the CO₂ / return-air
+   demand, compared against a fixed-speed (50 Hz) baseline to show savings. */
+(function () {
+  var P = OPS.loadProfile, C = OPS.clamp;
+
+  function init() {
+    return { ahu: [
+      { name: 'AHU-01', zone: 'ชั้น 1 · Lobby',     kw: 11,  occ: 0.9, dp: 165, mode: 'SMART' },
+      { name: 'AHU-02', zone: 'ชั้น 2 · Office A',  kw: 15,  occ: 1.0, dp: 180, mode: 'SMART' },
+      { name: 'AHU-03', zone: 'ชั้น 2 · Office B',  kw: 15,  occ: 1.05, dp: 288, mode: 'SMART' },
+      { name: 'AHU-04', zone: 'ชั้น 3 · Meeting',   kw: 7.5, occ: 1.2, dp: 150, mode: 'SMART' },
+      { name: 'AHU-05', zone: 'ชั้น 3 · Canteen',   kw: 11,  occ: 1.1, dp: 205, mode: 'Auto' },
+      { name: 'AHU-06', zone: 'ชั้น 4 · Training',  kw: 7.5, occ: 0.6, dp: 140, mode: 'SMART' }
+    ] };
+  }
+
+  function compute(s, h, R) {
+    var prof = P(h), rows = [], fan = 0, base = 0, co2s = 0, sats = 0, rhs = 0, n = 0, filt = 0;
+    var occH = h >= 7 && h < 20;
+    s.ahu.forEach(function (a) {
+      var dem = C(prof * a.occ * (0.92 + 0.16 * R()), 0.15, 1.15);
+      var hz = a.mode === 'SMART' ? C(24 + 26 * dem, 25, 50) : 45;
+      var r = { name: a.name, zone: a.zone, mode: a.mode, dp: a.dp + 6 * R() };
+      if (!occH && a.mode === 'SMART' && prof < 0.36) { r.status = 'Standby'; r.hz = 0; r.kw = 0; r.co2 = 430 + 30 * R(); rows.push(r); filt += r.dp > 250 ? 1 : 0; return; }
+      r.hz = hz; r.kw = a.kw * Math.pow(hz / 50, 3); r.valve = C(dem * 85 + 5 * R(), 5, 100);
+      r.sat = 13 + 0.6 * (R() - 0.5) + (dem > 1.05 ? 0.8 : 0); r.rat = 23.6 + 1.4 * dem + 0.3 * R();
+      r.rh = 54 + 6 * dem + 2 * R(); r.co2 = 440 + 560 * dem * (a.mode === 'SMART' ? 0.92 : 1) + 25 * R();
+      r.status = r.dp > 250 ? 'Warning' : 'Running';
+      fan += r.kw; base += a.kw * 0.92; co2s += r.co2; sats += r.sat; rhs += r.rh; n++; filt += r.dp > 250 ? 1 : 0;
+      rows.push(r);
+    });
+    return { rows: rows, kpi: { running: n + ' / ' + s.ahu.length, sat: n ? sats / n : null, co2: n ? co2s / n : null, rh: n ? rhs / n : null,
+      fan: fan, saving: base ? (1 - fan / base) * 100 : 0, filt: filt } };
+  }
+
+  OPS.page({
+    key: 'iahu', seed: 903, color: '#14B8A6', icon: '🌀',
+    title: 'iAHU SMART System',
+    path: 'Reliability › Engineering › Operation_OPT › <b>HVAC / AC / iAHU SMART System</b>',
+    init: init, compute: compute,
+    kpis: [
+      { id: 'running', label: 'AHU ทำงาน' },
+      { id: 'sat', label: 'Supply Air Temp เฉลี่ย', unit: '°C', dec: 1, target: '13 ± 1', level: function (v) { return v == null ? '' : Math.abs(v - 13) <= 1 ? 'ok' : 'warn'; } },
+      { id: 'co2', label: 'CO₂ เฉลี่ย', unit: 'ppm', dec: 0, target: '≤ 1,000 ppm', level: function (v) { return v == null ? '' : v <= 1000 ? 'ok' : v <= 1200 ? 'warn' : 'bad'; } },
+      { id: 'rh', label: 'RH เฉลี่ย', unit: '%', dec: 0, target: '≤ 65%', level: function (v) { return v == null ? '' : v <= 65 ? 'ok' : v <= 70 ? 'warn' : 'bad'; } },
+      { id: 'fan', label: 'Fan Power รวม', unit: 'kW', dec: 1 },
+      { id: 'saving', label: 'SMART Saving', unit: '%', dec: 0, target: 'เทียบ Fixed Speed', level: function (v) { return v >= 20 ? 'ok' : v >= 10 ? 'warn' : 'bad'; } },
+      { id: 'filt', label: 'Filter ΔP เกินเกณฑ์', unit: 'เครื่อง', target: '0', level: function (v) { return v ? 'bad' : 'ok'; } }
+    ],
+    columns: [
+      { k: 'name', label: 'AHU' }, { k: 'zone', label: 'พื้นที่' }, { k: 'mode', label: 'Mode' }, { k: 'status', label: 'สถานะ' },
+      { k: 'hz', label: 'VSD', unit: 'Hz', num: true, dec: 1 }, { k: 'kw', label: 'Fan', unit: 'kW', num: true, dec: 2 },
+      { k: 'valve', label: 'CHW Valve', unit: '%', num: true, dec: 0 },
+      { k: 'sat', label: 'SAT', unit: '°C', num: true, dec: 1 }, { k: 'rat', label: 'RAT', unit: '°C', num: true, dec: 1 },
+      { k: 'rh', label: 'RH', unit: '%', num: true, dec: 0, level: function (r) { return r.rh > 65 ? 'warn' : ''; } },
+      { k: 'co2', label: 'CO₂', unit: 'ppm', num: true, dec: 0, level: function (r) { return r.co2 > 1000 ? 'bad' : ''; } },
+      { k: 'dp', label: 'Filter ΔP', unit: 'Pa', num: true, dec: 0, level: function (r) { return r.dp > 250 ? 'bad' : r.dp > 220 ? 'warn' : ''; } }
+    ],
+    trend: { title: 'CO₂ เฉลี่ย vs Fan Power', y: 'ppm', y2: 'kW',
+      series: [{ k: 'co2', label: 'CO₂ (ppm)', color: '#14B8A6', fill: true }, { k: 'fan', label: 'Fan Power (kW)', color: '#F97316', axis: 'y2' }] },
+    alarms: function (s) {
+      var a = [];
+      s.rows.forEach(function (r) {
+        if (r.dp > 250) a.push({ sev: 'high', title: r.name + ' — Filter ΔP สูง', detail: Math.round(r.dp) + ' Pa (เกณฑ์ 250 Pa) — เปลี่ยน/ล้างกรอง · เปิด WR' });
+        if (r.co2 > 1000) a.push({ sev: 'medium', title: r.name + ' — CO₂ สูง', detail: Math.round(r.co2) + ' ppm — เพิ่ม Fresh air' });
+        if (r.rh > 65) a.push({ sev: 'low', title: r.name + ' — ความชื้นสูง', detail: Math.round(r.rh) + '% — ตรวจ CHW valve / SAT' });
+      });
+      return a;
+    }
+  });
+})();
+</script>
+</body>
+</html>
