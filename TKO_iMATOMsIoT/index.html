@@ -81,7 +81,7 @@ a{color:inherit;text-decoration:none}
       <h2>ระบบตรวจวัดอุณหภูมิ & ความชื้น — Real-time</h2>
       <span class="tag tag-live">● LIVE DATA</span>
     </div>
-    <div class="section-sub">เชื่อมต่อเซนเซอร์จริงผ่าน bas.imatomstech.com (อัปเดตทุก 10 นาที)</div>
+    <div class="section-sub">เซนเซอร์จำลอง (Demo) — ยังไม่เชื่อมต่ออุปกรณ์จริง</div>
     <div class="iframe-card">
       <iframe src="/TKO_iMATOMsFM/iENGINNo_IoT_Monitor.html" height="900" loading="lazy"></iframe>
     </div>
@@ -165,11 +165,11 @@ a{color:inherit;text-decoration:none}
 
 <script>
 const DASHBOARDS = [
-  { key:'gds', name:'Energy Report (Data Studio)', url:'https://datastudio.google.com/reporting/394f3270-beea-4488-9c1b-9a69056f6e0d/page/p_cdv0sd6y2d' },
-  { key:'bbg', name:'BBG Energy Platform', url:'https://superdoublebrew.github.io/BBG-Energy-Platform/' },
-  { key:'iahu', name:'PSD iAHU Smart Control', url:'https://ienginnotech-tech.github.io/PSD-eNGINNo-iAHU-SMART-CONTROL/' },
-  { key:'otac', name:'BBH On-Demand OT Aircon', url:'https://ienginnotech-tech.github.io/BBH-On-Demand-OT-Aircon-v1.2/' },
-  { key:'fixtab', name:'eNGINNo FIXTAB Analysis', url:'https://ienginnotech-tech.github.io/eNGINNo-FIXTAB-Data-Analysis-V1.0/index.html' },
+  /* V1.0: iMATOMs' own Operation_OPT system modules (demo data) */
+  { key:'chiller', name:'❄ Chiller Plant System', url:'/TKO_iMATOMsFM/ops/chiller.html?embedded=true' },
+  { key:'vrf', name:'🧊 VRF Plant System', url:'/TKO_iMATOMsFM/ops/vrf.html?embedded=true' },
+  { key:'iahu', name:'🌀 iAHU SMART System', url:'/TKO_iMATOMsFM/ops/iahu.html?embedded=true' },
+  { key:'gen', name:'⚡ Generator', url:'/TKO_iMATOMsFM/ops/generator.html?embedded=true' },
 ];
 
 const tabsEl = document.getElementById('dtabs');

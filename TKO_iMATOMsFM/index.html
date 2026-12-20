@@ -490,6 +490,8 @@ tr:hover td{background:rgba(255,255,255,.02);color:var(--text)}
 
   <!-- OVERVIEW REPORT MONITORING -->
   <div class="sb-sec" id="sb-sec-monitor" style="margin-top:4px">Overview Report Monitoring</div>
+  <div class="no" id="nav-ifm" onclick="showView('ifm')"><span style="font-size:14px">🎛</span> IFM Command Center</div>
+  <a class="no" id="nav-ifm3d" href="../TKO_iMATOMsIFM/" style="text-decoration:none"><span style="font-size:14px">🌐</span> 3D-IFM <span style="margin-left:auto;font-size:10px;color:var(--text3)">↗</span></a>
   <div class="no active" id="nav-dashboard" onclick="showView('dashboard')"><span style="font-size:14px">📊</span> Dashboards</div>
   <div class="no" id="nav-floorplan" onclick="showView('floorplan')" style="position:relative">
     <span style="font-size:14px">🗺</span> Building Critical Status
@@ -572,6 +574,7 @@ tr:hover td{background:rgba(255,255,255,.02);color:var(--text)}
       <div class="ni" style="--nc:var(--purple)" id="nav-certification" onclick="showView('certification')"><span class="ni-dot"></span>Certification Tracker</div>
       <div class="ni" style="--nc:var(--purple)" id="nav-knowledgebase" onclick="showView('knowledgebase')"><span class="ni-dot"></span>Knowledge Base</div>
       <div class="ni" style="--nc:var(--purple)" id="nav-exam" onclick="showView('exam')"><span class="ni-dot"></span>ข้อสอบออนไลน์ (Online Exam)</div>
+      <div class="ni" style="--nc:var(--purple)" id="nav-smartplan" onclick="showView('smartplan')"><span class="ni-dot"></span>Smart Work Plan</div>
     </div>
   </div>
 
@@ -647,6 +650,14 @@ tr:hover td{background:rgba(255,255,255,.02);color:var(--text)}
   </div>
   </div>
 
+  <!-- ADMIN & SECURITY (V1.0) -->
+  <div id="sb-wrap-adminsec" style="--ac:var(--red)">
+  <div class="acc-hd" id="ah-s14" onclick="toggleAcc('s14')"><span class="ai">🛡</span><span class="al">Admin &amp; Security</span><span class="arr">▶</span></div>
+  <div class="acc-bd" id="ab-s14">
+  <div class="no" id="nav-secaudit" onclick="showView('secaudit')"><span style="font-size:14px">🛡</span> Security &amp; Audit</div>
+  </div>
+  </div>
+
   </div><!-- /sb-admin-sections -->
 
 
@@ -716,6 +727,92 @@ tr:hover td{background:rgba(255,255,255,.02);color:var(--text)}
       <div class="grid-2">
         <div class="card"><div class="ffd fw6 mb12" style="font-size:14px">⚠ Recent Alerts</div><div id="d-alerts"></div></div>
         <div class="card"><div class="ffd fw6 mb12" style="font-size:14px">📋 Recent WR</div><div id="d-wr"></div></div>
+      </div>
+    </div>
+
+    <!-- ══════ V1.0 · IFM COMMAND CENTER ══════ -->
+    <div id="view-ifm" class="view">
+      <style>
+        .cc-g2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:14px}
+        .cc-site{display:flex;gap:16px;align-items:center}
+        .cc-site .ic{width:64px;height:64px;border-radius:16px;background:rgba(249,115,22,.12);border:1px solid rgba(249,115,22,.35);display:flex;align-items:center;justify-content:center;font-size:30px}
+        .cc-idx{display:flex;gap:18px;align-items:center}
+        .cc-idx .big{font-family:var(--font-display);font-size:64px;font-weight:700;line-height:1}
+        .cc-bar{margin:6px 0 12px}.cc-bar .t{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+        .cc-bar .b{height:7px;border-radius:4px;background:var(--bg4);overflow:hidden;margin-top:5px}.cc-bar .b i{display:block;height:100%;border-radius:4px}
+        .cc-k4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+        .cc-svc{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:14px}
+        .cc-s{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--c);border-radius:var(--radius-lg);padding:12px}
+        .cc-s .h{display:flex;justify-content:space-between;align-items:center;font-size:20px}
+        .cc-s .tg{font-size:9px;font-weight:800;letter-spacing:.8px;padding:2px 7px;border-radius:999px;background:var(--tgc);color:#fff}
+        .cc-s .n{font-weight:700;margin-top:6px}.cc-s .d{font-size:10.5px;color:var(--text3)}
+        .cc-s .v{font-family:var(--font-display);font-size:26px;font-weight:700;color:var(--vc);margin-top:6px}
+        .cc-s .b{height:5px;border-radius:3px;background:var(--bg4);overflow:hidden;margin:4px 0 6px}.cc-s .b i{display:block;height:100%;background:var(--c)}
+        .cc-s .f{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text3)}
+        .cc-demo{font-size:10px;color:var(--yellow);font-weight:700}
+        @media(max-width:1300px){.cc-svc{grid-template-columns:repeat(4,1fr)}.cc-g2,.cc-k4{grid-template-columns:1fr 1fr}}
+      </style>
+      <div class="sh">
+        <div><div class="st">🎛 IFM Command Center</div><div class="ss">iMATOMs Towards Sustainable Organization_V1.0 · Integrated Facility Management · Hard + Soft Services</div></div>
+        <div class="flex g8"><a class="btn btn-secondary btn-sm" href="../TKO_iMATOMsIFM/" style="text-decoration:none">🌐 หน้า 3D-IFM</a><button class="btn btn-secondary btn-sm" onclick="renderIFMCC()">↻ Refresh</button><button class="btn btn-primary btn-sm" onclick="openReliabilityView('workrequest')">+ แจ้งงาน</button></div>
+      </div>
+      <div class="cc-g2">
+        <div class="card cc-site"><div class="ic">🏙</div><div><div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--orange)">SITE · INTEGRATED FACILITY MANAGEMENT</div><div class="ffd" style="font-size:24px;font-weight:700" id="cc-site">—</div><div style="font-size:12px;color:var(--text3)" id="cc-site-sub">—</div></div></div>
+        <div class="card"><div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text3)">IFM PERFORMANCE INDEX</div>
+          <div class="cc-idx"><div class="big" id="cc-idx">—</div><div style="flex:1" id="cc-idx-bars"></div></div></div>
+      </div>
+      <div class="cc-k4" id="cc-k4"></div>
+      <div class="cc-svc" id="cc-svc"></div>
+      <div class="grid-2 mb16">
+        <div class="card"><div class="ffd fw6 mb12" style="font-size:14px">Work Request แยกตาม Service <span style="font-size:11px;color:var(--text3);font-weight:400">· 30 วันล่าสุด</span></div><div class="chart-wrap"><canvas id="cc-ch-wr"></canvas></div></div>
+        <div class="card"><div class="ffd fw6 mb12" style="font-size:14px">Service Health <span style="font-size:11px;color:var(--text3);font-weight:400">· คะแนน vs เป้าหมาย</span></div><div class="chart-wrap"><canvas id="cc-ch-radar"></canvas></div></div>
+      </div>
+      <div class="cc-demo">ⓘ Engineering ใช้ข้อมูลจริงจาก WR / PPM / Statutory ในระบบ · Soft Services (Housekeeping · Security · Pest · Garden · Linen) ยังเป็นข้อมูลจำลอง จนกว่าจะเปิดใช้ Module เหล่านั้น</div>
+    </div>
+
+    <!-- ══════ V1.0 · STAFF ACADEMY › SMART WORK PLAN ══════ -->
+    <div id="view-smartplan" class="view">
+      <style>
+        .wp-grid{display:grid;grid-template-columns:170px repeat(7,1fr);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+        .wp-grid>div{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px;min-height:64px;background:var(--bg2)}
+        .wp-h{background:var(--bg3)!important;min-height:auto!important;font-size:11px;font-weight:700;color:var(--text3);text-align:center}
+        .wp-h.today{color:var(--orange)}
+        .wp-p{display:flex;flex-direction:column;gap:3px}
+        .wp-p b{font-size:12px}.wp-p small{font-size:10px;color:var(--text3)}
+        .wp-u{height:5px;border-radius:3px;background:var(--bg4);overflow:hidden}.wp-u i{display:block;height:100%}
+        .wp-c{cursor:pointer}.wp-c:hover{background:var(--bg3)!important}
+        .wp-t{font-size:10.5px;padding:3px 6px;border-radius:6px;margin-bottom:3px;border-left:3px solid var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent);cursor:pointer;line-height:1.3}
+        .wp-t.done{opacity:.5;text-decoration:line-through}
+        .wp-t.auto{cursor:default;border-left-style:dashed}
+      </style>
+      <div class="sh">
+        <div><div class="st">🗓 Smart Work Plan</div><div class="ss">แผนงานรายสัปดาห์ของทีม — PM / OM / WR / อบรม · ดูภาระงานต่อคน · คลิกช่องว่างเพื่อเพิ่มงาน</div></div>
+        <div class="flex g8"><button class="btn btn-secondary btn-sm" onclick="wpShift(-7)">◀ สัปดาห์ก่อน</button><button class="btn btn-secondary btn-sm" onclick="wpShift(0)">สัปดาห์นี้</button><button class="btn btn-secondary btn-sm" onclick="wpShift(7)">สัปดาห์ถัดไป ▶</button><button class="btn btn-primary btn-sm" onclick="wpOpen(null)">+ เพิ่มงาน</button></div>
+      </div>
+      <div class="kpi-grid" id="wp-kpi"></div>
+      <div id="wp-week" class="ffd fw6 mb12" style="font-size:15px"></div>
+      <div class="wp-grid" id="wp-grid"></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:8px">กรอบเส้นประ = ดึงอัตโนมัติจากแผน PPM · คลิกงานเพื่อแก้ไข / ทำเครื่องหมายเสร็จ · ภาระงานเต็ม 40 ชม./สัปดาห์</div>
+    </div>
+
+    <!-- ══════ V1.0 · ADMIN & SECURITY › SECURITY & AUDIT ══════ -->
+    <div id="view-secaudit" class="view">
+      <style>
+        .sa-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:6px;background:var(--bg2)}
+        .sa-row .n{flex:1}.sa-row .n b{font-size:13px}.sa-row .n div{font-size:11px;color:var(--text3)}
+        .sa-score{font-family:var(--font-display);font-size:56px;font-weight:700;line-height:1}
+      </style>
+      <div class="sh">
+        <div><div class="st">🛡 Security &amp; Audit</div><div class="ss">ตรวจสถานะความปลอดภัยของระบบ iMATOMs · ผู้ใช้งานและการเข้าระบบ · รายการที่ต้องปรับปรุง (Admin เท่านั้น)</div></div>
+        <div class="flex g8"><button class="btn btn-secondary btn-sm" onclick="renderSecAudit()">↻ Refresh</button><button class="btn btn-secondary btn-sm" onclick="saExport()">⬇ Export รายงาน</button></div>
+      </div>
+      <div class="grid-2 mb16" style="grid-template-columns:280px 1fr">
+        <div class="card" style="text-align:center"><div style="font-size:10px;font-weight:700;letter-spacing:1px;color:var(--text3)">SECURITY POSTURE</div><div class="sa-score" id="sa-score">—</div><div style="font-size:12px;color:var(--text3)" id="sa-score-sub"></div></div>
+        <div class="kpi-grid" id="sa-kpi" style="margin:0;align-content:start"></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="ffd fw6 mb12" style="font-size:14px">✅ Security Controls <span style="font-size:11px;color:var(--text3);font-weight:400">· คลิกสถานะเพื่อเปลี่ยน (Admin ยืนยันผลตรวจ)</span></div><div id="sa-controls"></div></div>
+        <div class="card"><div class="ffd fw6 mb12" style="font-size:14px">👥 ผู้ใช้งาน &amp; การเข้าระบบล่าสุด</div><div id="sa-users" style="max-height:520px;overflow:auto"></div></div>
       </div>
     </div>
 
@@ -1873,7 +1970,7 @@ tr:hover td{background:rgba(255,255,255,.02);color:var(--text)}
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
           <div>
             <div class="st" style="font-size:15px">📡 IoT Sensor Monitor — Real-time</div>
-            <div class="ss">Temp & Humidity · BHIRAJBURI Commercial Building · Live Data</div>
+            <div class="ss">Temp & Humidity · Demo Commercial Building · Live Data</div>
           </div>
           <div class="flex g8">
             <button class="btn btn-secondary btn-sm" onclick="document.getElementById('iot-iframe').src=document.getElementById('iot-iframe').src">↻ Refresh</button>
@@ -1888,7 +1985,7 @@ tr:hover td{background:rgba(255,255,255,.02);color:var(--text)}
           </iframe>
         </div>
         <div style="font-size:10px;color:var(--text3);margin-top:6px;text-align:right;font-family:var(--font-display)">
-          📡 iENGINNo Tech IoT Monitor · Temp & Humidity · BHIRAJBURI
+          📡 iMATOMs IoT Monitor · Temp & Humidity
         </div>
       </div>
 
@@ -1943,7 +2040,7 @@ tr:hover td{background:rgba(255,255,255,.02);color:var(--text)}
           <div class="table-wrap"><table>
             <thead><tr><th>Building ID</th><th>ชื่ออาคาร</th><th>Business Group</th><th>ชั้น</th><th>Action</th></tr></thead>
             <tbody>
-              <tr><td><span class="tag ffm">BLD-001</span></td><td>BHIRAJBURI Main</td><td><span class="badge badge-blue">Commercial</span></td><td>G/F + 3F + 2B</td><td><button class="btn btn-secondary btn-xs">✏</button></td></tr>
+              <tr><td><span class="tag ffm">BLD-001</span></td><td>iMATOMs Demo HQ</td><td><span class="badge badge-blue">Commercial</span></td><td>G/F + 3F + 2B</td><td><button class="btn btn-secondary btn-xs">✏</button></td></tr>
               <tr><td><span class="tag ffm">BLD-002</span></td><td>Township Hub</td><td><span class="badge badge-blue">Commercial</span></td><td>5F + 1B</td><td><button class="btn btn-secondary btn-xs">✏</button></td></tr>
               <tr><td><span class="tag ffm">BLD-003</span></td><td>BITEC Hall</td><td><span class="badge badge-blue">Commercial</span></td><td>G/F + 2F</td><td><button class="btn btn-secondary btn-xs">✏</button></td></tr>
             </tbody>
@@ -2169,6 +2266,17 @@ tr:hover td{background:rgba(255,255,255,.02);color:var(--text)}
 </main>
 
 <!-- MODALS -->
+<div class="modal-overlay" id="m-wp"><div class="modal"><div class="mhd"><div class="mttl" id="wp-m-title">🗓 งานในแผน</div><button class="mclose" onclick="closeModal('m-wp')">✕</button></div>
+<input type="hidden" id="wp-m-id">
+<div class="form-group"><label class="form-label">งาน *</label><input class="form-control" id="wp-m-task" placeholder="เช่น ตรวจ AHU ชั้น 3 / อบรม Fire Safety"></div>
+<div class="form-row"><div class="form-group"><label class="form-label">ผู้รับผิดชอบ</label><select class="form-control" id="wp-m-who"></select></div>
+<div class="form-group"><label class="form-label">ประเภท</label><select class="form-control" id="wp-m-type"><option value="PM">PM</option><option value="OM">OM</option><option value="WR">WR</option><option value="TR">อบรม</option><option value="OT">อื่น ๆ</option></select></div></div>
+<div class="form-row"><div class="form-group"><label class="form-label">วันที่</label><input class="form-control" type="date" id="wp-m-date"></div>
+<div class="form-group"><label class="form-label">กะ / ชั่วโมง</label><div class="flex g8"><select class="form-control" id="wp-m-shift"><option value="M">M เช้า</option><option value="A">A บ่าย</option><option value="N">N ดึก</option></select><input class="form-control" type="number" min="0.5" step="0.5" id="wp-m-hrs" value="2" style="width:90px"></div></div></div>
+<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:12px"><input type="checkbox" id="wp-m-done"> เสร็จแล้ว</label>
+<div class="flex g8" style="justify-content:flex-end"><button class="btn btn-danger btn-sm" id="wp-m-del" onclick="wpDelete()">🗑 ลบ</button><button class="btn btn-secondary btn-sm" onclick="closeModal('m-wp')">ยกเลิก</button><button class="btn btn-primary btn-sm" onclick="wpSave()">💾 บันทึก</button></div>
+</div></div>
+
 <div class="modal-overlay" id="m-import-preview"><div class="modal modal-lg"><div class="mhd"><div class="mttl">📂 Import Asset จาก Excel</div><button class="mclose" onclick="closeModal('m-import-preview')">✕</button></div>
 <div id="import-preview-body"></div>
 <div class="flex g8" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-secondary" onclick="closeModal('m-import-preview')">ยกเลิก</button><button class="btn btn-primary" id="import-confirm-btn" onclick="confirmImportAssets()">✅ Import</button></div>
@@ -2179,14 +2287,14 @@ tr:hover td{background:rgba(255,255,255,.02);color:var(--text)}
 <div class="form-row"><div class="form-group"><label class="form-label">Asset ID *</label><div class="flex g6"><input class="form-control" id="ai-id" placeholder="VH-AC-CH-01" style="flex:1"><input class="form-control" id="ai-idpfx" placeholder="Prefix" title="Prefix เช่น VH, AST" style="width:70px"><button type="button" class="btn btn-secondary btn-sm" title="สร้าง Asset ID อัตโนมัติจากระบบ+ระบบย่อยที่เลือก" onclick="suggestAssetId()">🔄 Gen ID</button></div></div><div class="form-group"><label class="form-label">ชื่อ Asset *</label><input class="form-control" id="ai-nm" placeholder="Centrifugal Chiller #1"></div></div>
 <div class="form-row-3"><div class="form-group"><label class="form-label">ระบบ (System) *</label><select class="form-control" id="ai-sy" onchange="updateSubSys()"><option value="AC">AC — Air Conditioning</option><option value="EE">EE — Electrical</option><option value="EL">EL — Elevator</option><option value="FA">FA — Fire Alarm</option><option value="FP">FP — Fire Protection</option><option value="BAS">BAS — Building Auto</option><option value="SN">SN — Sanitary</option><option value="TR">TR — Transportation</option><option value="WWT">WWT — Waste Water</option><option value="GE">GE — Generator/UPS</option><option value="CV">CV — Civil</option><option value="IT">IT — IT/Network</option><option value="SG">SG — Security</option><option value="PL">PL — Pool/Landscape</option><option value="LT">LT — Lighting</option></select></div><div class="form-group"><label class="form-label">Sub-System</label><select class="form-control" id="ai-sub"></select></div><div class="form-group"><label class="form-label">ประเภท</label><select class="form-control" id="ai-tp"><option value="Equipment">Equipment</option><option value="Instrument">Instrument</option><option value="Infrastructure">Infrastructure</option><option value="IT System">IT System</option><option value="Vehicle">Vehicle</option><option value="Other">Other</option></select></div></div>
 <div class="form-sec">📍 Location</div>
-<div class="form-row-3"><div class="form-group"><label class="form-label">อาคาร</label><input class="form-control" id="ai-bld" placeholder="BHIRAJBURI"></div><div class="form-group"><label class="form-label">ชั้น</label><input class="form-control" id="ai-fl" placeholder="B2 / G / 1 / 2 / R"></div><div class="form-group"><label class="form-label">Zone</label><input class="form-control" id="ai-zn" placeholder="Zone-Mech / North"></div></div>
+<div class="form-row-3"><div class="form-group"><label class="form-label">อาคาร</label><input class="form-control" id="ai-bld" placeholder="เช่น อาคาร A"></div><div class="form-group"><label class="form-label">ชั้น</label><input class="form-control" id="ai-fl" placeholder="B2 / G / 1 / 2 / R"></div><div class="form-group"><label class="form-label">Zone</label><input class="form-control" id="ai-zn" placeholder="Zone-Mech / North"></div></div>
 <div class="form-row"><div class="form-group"><label class="form-label">ห้อง / Area</label><input class="form-control" id="ai-rm" placeholder="Chiller Room / AHU Room"></div><div class="form-group"><label class="form-label">Location Detail</label><input class="form-control" id="ai-lc" placeholder="รายละเอียดตำแหน่ง"></div></div>
 <div class="form-sec">⚙️ Technical Specification</div>
 <div class="form-row-3"><div class="form-group"><label class="form-label">Brand</label><input class="form-control" id="ai-brd" placeholder="Carrier / Trane / Daikin"></div><div class="form-group"><label class="form-label">Model</label><input class="form-control" id="ai-mdl" placeholder="30XAB-350"></div><div class="form-group"><label class="form-label">Serial No.</label><input class="form-control" id="ai-sr" placeholder="SN-XXXXXXXX"></div></div>
 <div class="form-row-3"><div class="form-group"><label class="form-label">Capacity</label><input class="form-control" type="number" id="ai-cap" placeholder="350"></div><div class="form-group"><label class="form-label">Unit</label><select class="form-control" id="ai-cu"><option value="kW">kW</option><option value="TR">TR (Ton)</option><option value="kVA">kVA</option><option value="BTU">BTU/hr</option><option value="LPS">LPS</option><option value="m³/hr">m³/hr</option><option value="kVAR">kVAR</option><option value="kg">kg</option><option value="-">—</option></select></div><div class="form-group"><label class="form-label">ปีผลิต</label><input class="form-control" type="number" id="ai-my" placeholder="2019" min="1980" max="2099"></div></div>
 <div class="form-sec">💰 Financial</div>
 <div class="form-row-3"><div class="form-group"><label class="form-label">ราคาซื้อ (฿)</label><input class="form-control" type="number" id="ai-ct" placeholder="0"></div><div class="form-group"><label class="form-label">วันติดตั้ง</label><input class="form-control" type="date" id="ai-id2"></div><div class="form-group"><label class="form-label">อายุการใช้งาน (ปี)</label><input class="form-control" type="number" id="ai-ly" placeholder="15" min="1"></div></div>
-<div class="form-row"><div class="form-group"><label class="form-label">ราคาทดแทน (฿)</label><input class="form-control" type="number" id="ai-rc" placeholder="0"></div><div class="form-group"><label class="form-label">Business Module</label><select class="form-control" id="ai-md"><option>BHIRAJBURI</option><option>Commercial</option><option>Township</option><option>BITEC Bangna</option><option>Healthcare</option><option>Factory</option><option>Office</option><option>University</option><option>Hotel</option></select></div></div>
+<div class="form-row"><div class="form-group"><label class="form-label">ราคาทดแทน (฿)</label><input class="form-control" type="number" id="ai-rc" placeholder="0"></div><div class="form-group"><label class="form-label">Business Module</label><select class="form-control" id="ai-md"><option>iMATOMs Demo</option><option>Commercial</option><option>Township</option><option>BITEC Bangna</option><option>Healthcare</option><option>Factory</option><option>Office</option><option>University</option><option>Hotel</option></select></div></div>
 <div class="form-sec">🔧 Maintenance Plan</div>
 <div class="form-row-3"><div class="form-group"><label class="form-label">PM ทุก (วัน)</label><input class="form-control" type="number" id="ai-pm" placeholder="90"></div><div class="form-group"><label class="form-label">Last PM Date</label><input class="form-control" type="date" id="ai-lpd"></div><div class="form-group"><label class="form-label">ประกันหมด</label><input class="form-control" type="date" id="ai-wx"></div></div>
 <div class="form-group"><label class="form-label">Vendor / ผู้รับเหมา MA</label><input class="form-control" id="ai-ven" placeholder="Carrier Thailand / บริษัทผู้รับเหมา"></div>
@@ -7475,32 +7583,32 @@ function seed(){
   }
   if(DB.get('seeded',false))return;
   DB.set('assets',[
-    {id:'AST-2026-001',name:'Chiller Unit 1 — 400TR',sys:'AC',loc:'B1 Plant Room',status:'active',lifecycle:'operating',serial:'CHL-2019-001',brand:'Carrier/30XAB',cost:8500000,installDate:'2019-01-15',lifeYears:20,module:'Commercial',businessGroup:'Commercial',company:'BHIRAJBURI',nbv:5950000},
-    {id:'AST-2026-002',name:'AHU-L1-01 Air Handling',sys:'AC',loc:'L1 AHU Room',status:'warning',lifecycle:'aging',serial:'AHU-2016-01',brand:'York/ZWE-080',cost:480000,installDate:'2016-03-10',lifeYears:15,module:'Commercial',businessGroup:'Commercial',company:'BHIRAJBURI',nbv:192000},
-    {id:'AST-2026-003',name:'Main MDB 11kV Transformer',sys:'EE',loc:'G/F Substation',status:'active',lifecycle:'operating',serial:'TR-2018-MDB',brand:'ABB/RESIBLOC',cost:3200000,installDate:'2018-06-01',lifeYears:25,module:'BHIRAJBURI',businessGroup:'Commercial',company:'BHIRAJBURI',nbv:2688000},
+    {id:'AST-2026-001',name:'Chiller Unit 1 — 400TR',sys:'AC',loc:'B1 Plant Room',status:'active',lifecycle:'operating',serial:'CHL-2019-001',brand:'Carrier/30XAB',cost:8500000,installDate:'2019-01-15',lifeYears:20,module:'Commercial',businessGroup:'Commercial',company:'iMATOMs Demo',nbv:5950000},
+    {id:'AST-2026-002',name:'AHU-L1-01 Air Handling',sys:'AC',loc:'L1 AHU Room',status:'warning',lifecycle:'aging',serial:'AHU-2016-01',brand:'York/ZWE-080',cost:480000,installDate:'2016-03-10',lifeYears:15,module:'Commercial',businessGroup:'Commercial',company:'iMATOMs Demo',nbv:192000},
+    {id:'AST-2026-003',name:'Main MDB 11kV Transformer',sys:'EE',loc:'G/F Substation',status:'active',lifecycle:'operating',serial:'TR-2018-MDB',brand:'ABB/RESIBLOC',cost:3200000,installDate:'2018-06-01',lifeYears:25,module:'Commercial',businessGroup:'Commercial',company:'iMATOMs Demo',nbv:2688000},
     {id:'AST-2026-004',name:'Fire Pump — Diesel Driven',sys:'FP',loc:'B1 Fire Pump Room',status:'active',lifecycle:'operating',serial:'FP-2020-001',brand:'Grundfos/NB65',cost:620000,installDate:'2020-09-20',lifeYears:20,module:'Commercial',businessGroup:'Commercial',company:'Township',nbv:527000},
     {id:'AST-2026-005',name:'CCTV 256 Cameras System',sys:'SN',loc:'Security Room G/F',status:'active',lifecycle:'operating',serial:'CCTV-2021-001',brand:'Hikvision',cost:920000,installDate:'2021-01-10',lifeYears:10,module:'BITEC Bangna',businessGroup:'Commercial',company:'BITEC Bangna',nbv:644000},
     {id:'AST-2026-006',name:'Cooling Tower CT-01',sys:'AC',loc:'Roof Level',status:'critical',lifecycle:'critical',serial:'CT-2015-001',brand:'Evapco',cost:1200000,installDate:'2015-08-01',lifeYears:20,module:'Township',businessGroup:'Commercial',company:'Township',nbv:480000},
   ]);
   DB.set('wr',[
-    {id:'WR-0001',assetId:'AST-2026-002',desc:'AHU ส่งลมเย็นไม่ถึงมาตรฐาน อุณหภูมิ 28°C',type:'CM',priority:'critical',reporter:'คุณสมชาย',phone:'081-234-5678',date:new Date(Date.now()-7200000).toISOString(),status:'open',assign:null,mttr:null,laborCost:0,partsCost:0,totalCost:0,acceptTime:null,responseTime:null,businessGroup:'Commercial',company:'BHIRAJBURI'},
+    {id:'WR-0001',assetId:'AST-2026-002',desc:'AHU ส่งลมเย็นไม่ถึงมาตรฐาน อุณหภูมิ 28°C',type:'CM',priority:'critical',reporter:'คุณสมชาย',phone:'081-234-5678',date:new Date(Date.now()-7200000).toISOString(),status:'open',assign:null,mttr:null,laborCost:0,partsCost:0,totalCost:0,acceptTime:null,responseTime:null,businessGroup:'Commercial',company:'iMATOMs Demo'},
     {id:'WR-0002',assetId:'AST-2026-006',desc:'Cooling Tower พัดลมส่งเสียงดัง Vibration สูง',type:'ER',priority:'high',reporter:'คุณวิชัย',phone:'082-345-6789',date:new Date(Date.now()-86400000).toISOString(),status:'inprogress',assign:'ช่าง ก',mttr:null,laborCost:800,partsCost:2400,totalCost:3200,acceptTime:new Date(Date.now()-72000000).toISOString(),responseTime:240,businessGroup:'Commercial',company:'Township'},
     {id:'WR-0003',assetId:'AST-2026-004',desc:'Fire Pump Annual Test — เครื่องไม่ Start ครั้งแรก',type:'CM',priority:'normal',reporter:'ทีม Safety',phone:'083-456-7890',date:new Date(Date.now()-259200000).toISOString(),status:'closed',assign:'ช่าง ข',mttr:2.5,laborCost:600,partsCost:180,totalCost:780,acceptTime:null,responseTime:120,businessGroup:'Commercial',company:'Township'},
   ]);
   DB.set('ppm',[
-    {id:'PPM-0001',assetId:'AST-2026-001',name:'Chiller PM Quarterly — เปลี่ยนกรองน้ำ',sys:'AC',freq:'รายไตรมาส',planDate:'2026-02-01',assign:'Carrier Service',status:'done',mtbf:8760,businessGroup:'Commercial',company:'BHIRAJBURI'},
-    {id:'PPM-0002',assetId:'AST-2026-003',name:'Transformer Annual Inspection + Oil Sample',sys:'EE',freq:'รายปี',planDate:'2026-06-01',assign:'ช่าง ข',status:'planned',mtbf:43800,businessGroup:'Commercial',company:'BHIRAJBURI'},
+    {id:'PPM-0001',assetId:'AST-2026-001',name:'Chiller PM Quarterly — เปลี่ยนกรองน้ำ',sys:'AC',freq:'รายไตรมาส',planDate:'2026-02-01',assign:'Carrier Service',status:'done',mtbf:8760,businessGroup:'Commercial',company:'iMATOMs Demo'},
+    {id:'PPM-0002',assetId:'AST-2026-003',name:'Transformer Annual Inspection + Oil Sample',sys:'EE',freq:'รายปี',planDate:'2026-06-01',assign:'ช่าง ข',status:'planned',mtbf:43800,businessGroup:'Commercial',company:'iMATOMs Demo'},
     {id:'PPM-0003',assetId:'AST-2026-006',name:'Cooling Tower Cleaning + Water Treatment',sys:'AC',freq:'รายเดือน',planDate:'2026-01-25',assign:'ช่าง ก',status:'overdue',mtbf:2190,businessGroup:'Commercial',company:'Township'},
     {id:'PPM-0004',assetId:'AST-2026-004',name:'Fire Pump Monthly Run Test',sys:'FP',freq:'รายเดือน',planDate:'2026-02-15',assign:'ช่าง ข',status:'planned',mtbf:8760,businessGroup:'Commercial',company:'Township'},
   ]);
   DB.set('ma',[
-    {id:'MA-0001',assetId:'AST-2026-001',vendor:'Carrier (Thailand)',type:'Full Service',value:480000,start:'2025-01-01',end:'2025-12-31',pmFreq:'รายไตรมาส',contact:'02-XXX-XXXX',slaHrs:4,status:'expired',businessGroup:'Commercial',company:'BHIRAJBURI'},
-    {id:'MA-0002',assetId:'AST-2026-003',vendor:'ABB Thailand',type:'Labor Only',value:180000,start:'2026-01-01',end:'2026-12-31',pmFreq:'รายปี',contact:'02-YYY-YYYY',slaHrs:8,status:'active',businessGroup:'Commercial',company:'BHIRAJBURI'},
+    {id:'MA-0001',assetId:'AST-2026-001',vendor:'Carrier (Thailand)',type:'Full Service',value:480000,start:'2025-01-01',end:'2025-12-31',pmFreq:'รายไตรมาส',contact:'02-XXX-XXXX',slaHrs:4,status:'expired',businessGroup:'Commercial',company:'iMATOMs Demo'},
+    {id:'MA-0002',assetId:'AST-2026-003',vendor:'ABB Thailand',type:'Labor Only',value:180000,start:'2026-01-01',end:'2026-12-31',pmFreq:'รายปี',contact:'02-YYY-YYYY',slaHrs:8,status:'active',businessGroup:'Commercial',company:'iMATOMs Demo'},
     {id:'MA-0003',assetId:'AST-2026-004',vendor:'Grundfos (Thailand)',type:'Comprehensive',value:120000,start:'2026-01-01',end:'2026-09-30',pmFreq:'รายเดือน',contact:'02-ZZZ-ZZZZ',slaHrs:2,status:'expiring',businessGroup:'Commercial',company:'Township'},
   ]);
   DB.set('inv',[
-    {id:'INV-001',code:'FILT-AC-001',name:'Filter Element 10in HVAC',type:'วัสดุสิ้นเปลือง',unit:'แผ่น',price:120,qty:48,min:20,max:100,usedMTD:12,businessGroup:'Commercial',company:'BHIRAJBURI'},
-    {id:'INV-002',code:'BELT-V-001',name:'V-Belt A-60 AHU Drive',type:'อะไหล่',unit:'เส้น',price:280,qty:8,min:10,max:30,usedMTD:2,businessGroup:'Commercial',company:'BHIRAJBURI'},
+    {id:'INV-001',code:'FILT-AC-001',name:'Filter Element 10in HVAC',type:'วัสดุสิ้นเปลือง',unit:'แผ่น',price:120,qty:48,min:20,max:100,usedMTD:12,businessGroup:'Commercial',company:'iMATOMs Demo'},
+    {id:'INV-002',code:'BELT-V-001',name:'V-Belt A-60 AHU Drive',type:'อะไหล่',unit:'เส้น',price:280,qty:8,min:10,max:30,usedMTD:2,businessGroup:'Commercial',company:'iMATOMs Demo'},
     {id:'INV-003',code:'BEAR-6205',name:'Bearing 6205-2RS',type:'อะไหล่',unit:'ชิ้น',price:450,qty:4,min:6,max:20,usedMTD:0,businessGroup:'Commercial',company:'Township'},
     {id:'INV-004',code:'LAMP-LED-001',name:'LED Tube 18W 60cm',type:'วัสดุสิ้นเปลือง',unit:'หลอด',price:95,qty:120,min:30,max:200,usedMTD:18,businessGroup:'Commercial',company:'BITEC Bangna'},
     {id:'INV-005',code:'GASK-PUMP-001',name:'Pump Mechanical Seal Grundfos',type:'อะไหล่',unit:'ชุด',price:1800,qty:2,min:3,max:10,usedMTD:1,businessGroup:'Commercial',company:'Township'},
@@ -7512,10 +7620,10 @@ function seed(){
    building:'iMATOMs HQ',location:'Head Office',role:'admin',status:'approved',
    regDate:new Date().toISOString(),
    modules:['reliability','quality','cost','esg','academy','safety']},
-  {name:'Mr.Kittanan BBH',position:'Building Manager — BHIRAJBURI',
+  {name:'Demo Building Manager',position:'Building Manager — iMATOMs Demo',
    username:'kittanan_bbh',email:'imatomsapps1976@gmail.com',
-   stakeholder:'BHIRAJBURI Commercial',businessGroup:'Commercial',
-   company:'BHIRAJBURI',building:'BHIRAJBURI Main',location:'Bangkok',
+   stakeholder:'iMATOMs Demo Commercial',businessGroup:'Commercial',
+   company:'iMATOMs Demo',building:'iMATOMs Demo HQ',location:'Bangkok',
    role:'viewer',status:'approved',
    regDate:new Date().toISOString(),
    modules:['reliability','quality','cost','esg','academy','safety'],
@@ -7564,7 +7672,7 @@ function doLogin(){
         localStorage.setItem('imatoms_jwt',res.token);
         if(res.refresh_token)localStorage.setItem('imatoms_refresh',res.refresh_token);
         const apiUser=res.user;
-        const cu={id:apiUser.id,name:apiUser.full_name||apiUser.username,username:apiUser.username,email:apiUser.email,role:apiUser.role,businessGroup:apiUser.business_group||'Commercial',company:apiUser.company||'BHIRAJBURI',schema_name:apiUser.schema_name||'bld_bhirajburi',position:apiUser.role==='admin'?'System Admin':'User',status:'approved',_fromAPI:true};
+        const cu={id:apiUser.id,name:apiUser.full_name||apiUser.username,username:apiUser.username,email:apiUser.email,role:apiUser.role,businessGroup:apiUser.business_group||'Commercial',company:apiUser.company||'iMATOMs Demo',schema_name:apiUser.schema_name||'bld_bhirajburi',position:apiUser.role==='admin'?'System Admin':'User',status:'approved',_fromAPI:true};
         loginOK(cu);
       } else fallback();
       if(btn){btn.textContent='🚀 เข้าสู่ระบบ';btn.disabled=false;}
@@ -7617,7 +7725,7 @@ function loginOK(u){
 }
 // ══ BUSINESS GROUP CASCADING ══
 const BG_COMPANIES = {
-  'Commercial': ['BHIRAJBURI','Em District','Samyan Mitrtown','The Forestias','Other Commercial'],
+  'Commercial': ['iMATOMs Demo','Em District','Samyan Mitrtown','The Forestias','Other Commercial'],
   'Healthcare':  ['Bumrungrad Hospital','Samitivej Hospital','Bangkok Hospital','Government Hospital','Private Clinic','Other Healthcare'],
   'Factory':     ['Amata City','Eastern Seaboard','Rojana','Map Ta Phut','Other Factory'],
   'Office':      ['One Bangkok','CentralWorld Complex','Empire Tower','Sino-Thai Tower','Other Office'],
@@ -7638,7 +7746,7 @@ function onBGroupChange(){
 // ══ BUSINESS ISOLATION ══
 // Map asset module/company names → Business Group
 const MODULE_BG_MAP = {
-  'All':'All','Commercial':'Commercial','BHIRAJBURI':'Commercial','Township':'Commercial','BITEC Bangna':'Commercial',
+  'All':'All','Commercial':'Commercial','iMATOMs Demo':'Commercial','BHIRAJBURI':'Commercial' /* legacy key for records created before V1.0 */,'Township':'Commercial','BITEC Bangna':'Commercial',
   'Healthcare':'Healthcare','Hospital':'Healthcare',
   'Factory':'Factory','Manufacturing':'Factory',
   'Office':'Office',
@@ -8350,7 +8458,7 @@ function mapImportRow(r){
     lifecycle:g('lifecycle_stage','Lifecycle','Lifecycle Stage')||'operating',
     redundancy:g('redundancy','Redundancy')||'No',
     notes:g('notes','หมายเหตุ','Notes'),
-    module:g('business_module','Business Module','Module / Hospital')||'BHIRAJBURI',
+    module:g('business_module','Business Module','Module / Hospital')||'iMATOMs Demo',
     nbv:Math.round(nbv),businessGroup:g('Business Group')||myBG()
   };
 }
@@ -8391,7 +8499,7 @@ function confirmImportAssets(){
         pm_interval_days:a.pmInterval,last_pm_date:a.lastPM||null,
         warranty_expire:a.warrantyExpire||null,vendor:a.vendor,
         redundancy:a.redundancy,notes:a.notes,
-        business_module:a.module,building_id:CU.company||'BHIRAJBURI'
+        business_module:a.module,building_id:CU.company||'iMATOMs Demo'
       }).catch(err=>console.warn('import sync:',err.message));
     });
   }
@@ -8452,7 +8560,7 @@ function saveAsset(){
       pm_interval_days:obj.pmInterval,last_pm_date:obj.lastPM||null,
       warranty_expire:obj.warrantyExpire||null,vendor:obj.vendor,
       redundancy:obj.redundancy,notes:obj.notes,
-      business_module:obj.module,building_id:CU.company||'BHIRAJBURI'
+      business_module:obj.module,building_id:CU.company||'iMATOMs Demo'
     }).catch(function(e){console.warn('saveAsset API error:',e.message);});
   }
   closeModal('m-asset');renderAssets();popSelects();showToast('💾 บันทึก Asset แล้ว');
@@ -8482,7 +8590,7 @@ function editAsset(id){
     document.getElementById('ai-id2').value=a.installDate||'';
     document.getElementById('ai-ly').value=a.lifeYears||15;
     document.getElementById('ai-rc').value=a.replaceCost||0;
-    document.getElementById('ai-md').value=a.module||'BHIRAJBURI';
+    document.getElementById('ai-md').value=a.module||'iMATOMs Demo';
     document.getElementById('ai-pm').value=a.pmInterval||'';
     document.getElementById('ai-lpd').value=a.lastPM||'';
     document.getElementById('ai-wx').value=a.warrantyExpire||'';
@@ -13860,7 +13968,7 @@ function aiCtx(){
     const bg=CU?.businessGroup||'';
     const co=CU?.company||'';
     const bgCtx={
-      'Commercial': _lang==='en'?'Commercial Building · BHIRAJBURI · Township · BITEC Bangna':'อาคารพาณิชย์ · BHIRAJBURI · Township · BITEC Bangna',
+      'Commercial': _lang==='en'?'Commercial Building · Office · Township · Convention':'อาคารพาณิชย์ · อาคารสำนักงาน · Township · BITEC Bangna',
       'Healthcare':  _lang==='en'?'Hospital · Medical Equipment · JCI/HA':'โรงพยาบาล · อุปกรณ์การแพทย์ · JCI/HA',
       'Factory':     _lang==='en'?'Factory · Production · OEE · ISO':'โรงงาน · การผลิต · OEE · ISO',
       'Office':      _lang==='en'?'Office Building · Facility · HVAC':'อาคารสำนักงาน · Facility · HVAC',
@@ -13895,7 +14003,7 @@ async function sendAI(){
   try{
     // Build business-group specific context
     const bgSpecific={
-      'Commercial':'ระบบนี้ใช้กับอาคารพาณิชย์ (BHIRAJBURI, Township, BITEC Bangna) — เน้น BAS/BMS, ระบบ HVAC, ลิฟต์, ระบบดับเพลิง, พื้นที่เช่า, ความปลอดภัยลูกค้า',
+      'Commercial':'ระบบนี้ใช้กับอาคารพาณิชย์ (อาคารสำนักงาน, Township, ศูนย์ประชุม) — เน้น BAS/BMS, ระบบ HVAC, ลิฟต์, ระบบดับเพลิง, พื้นที่เช่า, ความปลอดภัยลูกค้า',
       'Healthcare':'ระบบนี้ใช้กับสถานพยาบาล — เน้นครุภัณฑ์การแพทย์, มาตรฐาน JCI/HA, IPSG, EST (IEC 62353), ความปลอดภัยผู้ป่วย',
       'Factory':'ระบบนี้ใช้กับโรงงานอุตสาหกรรม — เน้น OEE, Production Line, ISO 9001/14001, FMEA, Energy Management',
       'Office':'ระบบนี้ใช้กับอาคารสำนักงาน — เน้น Facility Management, HVAC, ลิฟต์, Green Building, Space Management',
@@ -14062,7 +14170,7 @@ const ALL_MODULES = [
    label:'FACTORY', name:'โรงงานอุตสาหกรรม', desc:'OEE · Production · ISO 9001/14001 · FMEA · Energy',
    file:'TKO_iMATOMs_Factory_Module_v1_0.html'},
   {bg:'Commercial', icon:'🏢', color:'#3B82F6', dimColor:'rgba(59,130,246,.08)', borderColor:'rgba(59,130,246,.3)',
-   label:'COMMERCIAL', name:'Commercial Building', desc:'BHIRAJBURI · BITEC · Township · BAS · Tenant Mgmt',
+   label:'COMMERCIAL', name:'Commercial Building', desc:'Office · Convention · Township · BAS · Tenant Mgmt',
    file:'TKO_iMATOMs_Commercial_Module_v1_0.html'},
   {bg:'Office', icon:'🏗', color:'#14B8A6', dimColor:'rgba(20,184,166,.08)', borderColor:'rgba(20,184,166,.3)',
    label:'OFFICE', name:'Office Building', desc:'Facility · HVAC · Elevator · Space · Green Building',
@@ -14343,7 +14451,7 @@ function injectExportBar(viewId,type){
 const FLOOR_LAYOUT={
   roof:{label:'Roof Level',rooms:[{x:50,y:40,w:800,h:450,label:'',fill:'#1C2333'},{x:80,y:70,w:220,h:140,label:'Cooling Tower Area',fill:'#21262D'},{x:340,y:70,w:200,h:140,label:'AHU Plant Room',fill:'#21262D'},{x:580,y:70,w:220,h:140,label:'Solar / Utility',fill:'#21262D'},{x:80,y:250,w:720,h:200,label:'Roof Walkway & Pipe Route',fill:'#161B22'}]},
   l1:{label:'ชั้น 1 (Ground Floor)',rooms:[{x:50,y:40,w:800,h:450,label:'',fill:'#1C2333'},{x:80,y:70,w:200,h:180,label:'Lobby/Reception',fill:'#21262D'},{x:320,y:70,w:250,h:180,label:'Main Office',fill:'#21262D'},{x:610,y:70,w:190,h:180,label:'Server Room',fill:'#161B22'},{x:80,y:290,w:280,h:160,label:'11kV Substation',fill:'#161B22'},{x:400,y:290,w:200,h:160,label:'Elec. Room',fill:'#21262D'},{x:640,y:290,w:160,h:160,label:'Security Cmd',fill:'#21262D'}]},
-  b1:{label:'ชั้น B1',rooms:[{x:50,y:40,w:800,h:450,label:'',fill:'#1C2333'},{x:80,y:70,w:260,h:200,label:'Pump Room',fill:'#21262D'},{x:380,y:70,w:200,h:200,label:'Fire Pump Room',fill:'#161B22'},{x:620,y:70,w:180,h:200,label:'Chiller Plant',fill:'#161B22'},{x:80,y:310,w:400,h:150,label:'Parking / Underground',fill:'#21262D'},{x:510,y:310,w:290,h:150,label:'AF_Store Receiving',fill:'#1A2535'}]},
+  b1:{label:'ชั้น B1',rooms:[{x:50,y:40,w:800,h:450,label:'',fill:'#1C2333'},{x:80,y:70,w:260,h:200,label:'Pump Room',fill:'#21262D'},{x:380,y:70,w:200,h:200,label:'Fire Pump Room',fill:'#161B22'},{x:620,y:70,w:180,h:200,label:'Chiller Plant',fill:'#161B22'},{x:80,y:310,w:400,h:150,label:'Parking / Underground',fill:'#21262D'},{x:510,y:310,w:290,h:150,label:'Store Receiving',fill:'#1A2535'}]},
   b2:{label:'ชั้น B2',rooms:[{x:50,y:40,w:800,h:450,label:'',fill:'#1C2333'},{x:80,y:70,w:720,h:170,label:'Parking B2',fill:'#21262D'},{x:80,y:280,w:360,h:170,label:'Water Tank',fill:'#161B22'},{x:480,y:280,w:320,h:170,label:'Waste / Utility',fill:'#21262D'}]},
   l2:{label:'ชั้น 2',rooms:[{x:50,y:40,w:800,h:450,label:'',fill:'#1C2333'},{x:80,y:70,w:350,h:190,label:'Meeting Rooms',fill:'#21262D'},{x:470,y:70,w:330,h:190,label:'Office L2',fill:'#21262D'},{x:80,y:300,w:720,h:150,label:'AHU L2 + Corridor',fill:'#161B22'}]},
   l3:{label:'ชั้น 3',rooms:[{x:50,y:40,w:800,h:450,label:'',fill:'#1C2333'},{x:80,y:70,w:720,h:210,label:'Office L3',fill:'#21262D'},{x:80,y:320,w:720,h:140,label:'Technical Area',fill:'#161B22'}]},
@@ -14598,8 +14706,8 @@ let _iotTimer=null;
 function initIoTPanel(){
   const floor=document.getElementById('fp-floor')?.value||'l1';
   const panel=document.getElementById('iot-panel');
-  // แสดง IoT เฉพาะ: ชั้น B1 + Commercial + BHIRAJBURI หรือ BITEC หรือ admin
-  const allowedCompany=['BHIRAJBURI','BITEC Bangna','BITEC'];
+  // แสดง IoT เฉพาะ: ชั้น B1 + Commercial + บัญชีที่กำหนด หรือ admin
+  const allowedCompany=['iMATOMs Demo','BHIRAJBURI'/* legacy account key */,'BITEC Bangna','BITEC'];
   const isAdmin=CU?.role==='admin';
   const isAllowed=isAdmin||(
     (CU?.businessGroup==='Commercial'||CU?.businessGroup==='All') &&
@@ -14638,7 +14746,7 @@ async function loadIoTData(){
   const dot=document.getElementById('iot-dot');
   const statusTxt=document.getElementById('iot-status-txt');
 
-  // ══ ดึงจาก bas.imatomstech.com เพื่อ sync SVG pin เสมอ ══
+  // ══ เซ็นเซอร์จำลอง (Demo) สำหรับ SVG pin ══
   fetchIoTForFloorPlan().then(()=>{
     const fl=document.getElementById('fp-floor')?.value||'';
     if(fl==='b1') renderFloorPlan();
@@ -14676,7 +14784,7 @@ function renderIoTData(data){
 }
 
 function renderIoTMockData(){
-  // Demo data for BHIRAJBURI Commercial Building
+  // Demo data (iMATOMs demo building)
   const devices=[
     {id:'SENS-001',name:'Server Room',location:'ชั้น 1 — Server Room',temp:24.5,humi:55,status:'normal',updatedAt:new Date().toISOString()},
     {id:'SENS-002',name:'Lobby Reception',location:'ชั้น 1 — Lobby',temp:26.8,humi:62,status:'normal',updatedAt:new Date().toISOString()},
@@ -14754,44 +14862,16 @@ function checkIoTAlerts(devices){
 
 
 // ══ IoT SENSOR DATA for Floor Plan ══
-let _iotSensorCache={
-  'AF_Store':{name:'AF_Store Receiving',location:'B1',temp:24.8,humi:52.9,
-              status:'normal',updatedAt:new Date().toISOString()}
-};
-
-async function fetchIoTForFloorPlan(){
-  try{
-    const ctrl=new AbortController();
-    const timer=setTimeout(()=>ctrl.abort(),8000);
-    const res=await fetch('https://bas.imatomstech.com/api/sensor',{mode:'cors',signal:ctrl.signal});
-    clearTimeout(timer);
-    if(!res.ok) throw new Error('HTTP '+res.status);
-    const data=await res.json();
-    if(!Array.isArray(data)||data.length===0) throw new Error('empty');
-    // ใช้ record ล่าสุด (index 0)
-    const latest=data[0];
-    const temp=parseFloat(latest.temperature)||0;
-    const humi=parseFloat(latest.humidity)||0;
-    const ts=latest.timestamp||new Date().toISOString();
-    _iotSensorCache={
-      'AF_Store':{
-        name:'AF_Store Receiving',
-        location:'B1',
-        temp:temp,
-        humi:humi,
-        status:'normal',
-        updatedAt:ts
-      }
-    };
-  }catch(e){
-    // Keep existing cache ถ้ามีอยู่แล้ว ไม่ reset เป็น hardcode
-    if(Object.keys(_iotSensorCache).length===0||
-       (_iotSensorCache['AF_Store']&&_iotSensorCache['AF_Store'].temp===24.8)){
-      // ไม่มี cache จริง — ดึงจาก loadIoTData แทน
-      console.warn('fetchIoTForFloorPlan fallback:', e.message);
-    }
-  }
+// V1.0: เซ็นเซอร์จริงถูกถอดออกแล้ว — ใช้เซ็นเซอร์จำลอง (Demo) แทน ไม่เชื่อมต่อ server ภายนอก
+function iotDemoReading(){
+  const t=Date.now()/1000;
+  return {name:'Demo Sensor · Store Room',location:'B1',demo:true,
+    temp:+(24.5+1.8*Math.sin(t/900)+0.3*Math.sin(t/97)).toFixed(1),
+    humi:+(55+6*Math.sin(t/1300+1)+1.5*Math.sin(t/131)).toFixed(1),
+    status:'normal',updatedAt:new Date().toISOString()};
 }
+let _iotSensorCache={'DEMO_B1':iotDemoReading()};
+async function fetchIoTForFloorPlan(){ _iotSensorCache={'DEMO_B1':iotDemoReading()}; }
 
 function renderIoTPinsOnFloor(svgStr, floor){
   if(floor!=='b1') return svgStr;
@@ -14806,7 +14886,7 @@ function renderIoTPinsOnFloor(svgStr, floor){
     return svgStr;
   }
   sensors.forEach(s=>{
-    // Position: AF_Store Receiving room center ~(655, 385)
+    // Position: Store Receiving room center ~(655, 385)
     let px=655, py=385;
     const isNormal=s.status==='normal'||(!s.status);
     const tempOk=+s.temp>=20&&+s.temp<=35;
@@ -14824,7 +14904,7 @@ function renderIoTPinsOnFloor(svgStr, floor){
     <g id="iot-pin-${px}-${py}" class="iot-sensor-pin"
        style="cursor:grab"
        onmousedown="iotPinDragStart(event,'${floor}',${px},${py})"
-       onclick="showToast('📡 AF_Store Receiving Room — 🌡 ${s.temp}°C | 💧 ${s.humi}% | ${allOk?'✅ ปกติ':'⚠ ผิดปกติ'}')">
+       onclick="showToast('📡 Demo Sensor · Store Room — 🌡 ${s.temp}°C | 💧 ${s.humi}% | ${allOk?'✅ ปกติ':'⚠ ผิดปกติ'}')">
       <!-- Blue dot core -->
       <circle cx="${px}" cy="${py}" r="9" fill="#06B6D4" fill-opacity="0.2"
               stroke="#06B6D4" stroke-width="2">${blink}</circle>
@@ -14836,7 +14916,7 @@ function renderIoTPinsOnFloor(svgStr, floor){
       </circle>`:''}
       <!-- Room name -->
       <text x="${px+14}" y="${py-10}" fill="#E6EDF3"
-            font-size="8" font-family="Orbitron,sans-serif" font-weight="700">AF_Store Receiving</text>
+            font-size="8" font-family="Orbitron,sans-serif" font-weight="700">Demo Sensor · Store Room</text>
       <!-- Temp value -->
       <rect x="${px+14}" y="${py-4}" width="60" height="13" rx="3"
             fill="#EF444422" stroke="${tempC}" stroke-width="0.5"/>
@@ -14906,9 +14986,9 @@ function iotPinDragEnd(evt){
     // บันทึกตำแหน่งลง PostgreSQL
     if(CU&&CU._fromAPI&&API.token()){
       API.post('/floor-positions',{
-        asset_id:(_iotDrag.assetId||'IoT-AF_Store'),
+        asset_id:(_iotDrag.assetId||'IoT-DEMO_B1'),
         floor:_iotDrag.floor,pos_x:finalX,pos_y:finalY,
-        building_id:CU.company||'BHIRAJBURI'
+        building_id:CU.company||'iMATOMs Demo'
       }).catch(function(e){console.warn('floor-pos:',e.message);});
     }
     localStorage.setItem('iot_pin_pos_'+_iotDrag.floor,JSON.stringify({x:finalX,y:finalY}));
@@ -15164,7 +15244,7 @@ function onFloorChange(){
   if(_bldgSel!==fl){bldgSelectFloor(fl);return;}   // dropdown change → slide the floor plan in
   localStorage.setItem('fp_last_floor', fl);
   // แสดง/ซ่อน IoT panel ตามชั้น + สิทธิ์บริษัท
-  const allowedCompany=['BHIRAJBURI','BITEC Bangna','BITEC'];
+  const allowedCompany=['iMATOMs Demo','BHIRAJBURI'/* legacy account key */,'BITEC Bangna','BITEC'];
   const isAdmin=CU?.role==='admin';
   const isAllowed=isAdmin||(
     (CU?.businessGroup==='Commercial'||CU?.businessGroup==='All') &&
@@ -15853,7 +15933,7 @@ function fp3dBuild(floor,svgH,plan,items){
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:f3Text(nm,320,64,'bold 30px Arial','#fff','rgba(15,23,42,.78)'),transparent:true,depthTest:false}));
     sp.scale.set(2.0,0.4,1);sp.position.set(x,1.25,z);sp.renderOrder=5;g.add(sp);
   });
-  // IoT sensor (B1 AF_Store Receiving) — same data / position as the 2D pin: temperature + humidity label
+  // IoT sensor (B1 demo sensor) — same data / position as the 2D pin: temperature + humidity label
   if(floor==='b1'){
     Object.values(_iotSensorCache).filter(s=>s.location?.toLowerCase().includes('b1')||s.name?.toLowerCase().includes('store')||s.name?.toLowerCase().includes('receiving')).forEach(s=>{
       let px=655,py=385;const sp0=JSON.parse(localStorage.getItem('iot_pin_pos_'+floor)||'null');if(sp0){px=sp0.x;py=sp0.y;}
@@ -16366,7 +16446,7 @@ window.addEventListener('load', function(){
   if(jwt){
     API.get('/auth/me').then(function(me){
       if(me&&me.id){
-        const cu={id:me.id,name:me.full_name||me.username,username:me.username,email:me.email,role:me.role,businessGroup:me.business_group||'Commercial',company:me.company||'BHIRAJBURI',schema_name:me.schema_name||'bld_bhirajburi',position:me.role==='admin'?'System Admin':'User',status:'approved',_fromAPI:true};
+        const cu={id:me.id,name:me.full_name||me.username,username:me.username,email:me.email,role:me.role,businessGroup:me.business_group||'Commercial',company:me.company||'iMATOMs Demo',schema_name:me.schema_name||'bld_bhirajburi',position:me.role==='admin'?'System Admin':'User',status:'approved',_fromAPI:true};
         loginOK(cu);
       } else if(su&&su.username) loginOK(su);
     }).catch(function(e){
@@ -16378,6 +16458,207 @@ window.addEventListener('load', function(){
 document.querySelectorAll('input[type="datetime-local"]').forEach(el=>{const n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());el.value=n.toISOString().slice(0,16);});
 const today=new Date().toISOString().split('T')[0];
 document.querySelectorAll('input[type="date"]').forEach(el=>{if(!el.value)el.value=today;});
+</script>
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   V1.0 · IFM Command Center · Smart Work Plan · Security & Audit
+   (separate <script> block — an error here can never break login / core app)
+   ═══════════════════════════════════════════════════════════════════════ */
+const v1Esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+META.ifm={t:'🎛 IFM Command Center',b:'iMATOMs V1.0 › Overview › IFM Command Center'};
+META.smartplan={t:'🗓 Smart Work Plan',b:'iMATOMs System › Staff Academy › Smart Work Plan'};
+META.secaudit={t:'🛡 Security & Audit',b:'Admin & Security › Security & Audit'};
+accMap.smartplan='s5';accMap.secaudit='s14';
+renderMap.ifm=()=>renderIFMCC();renderMap.smartplan=()=>renderWP();renderMap.secaudit=()=>renderSecAudit();
+
+/* ── IFM Command Center ── */
+const CC_SVC=[['eng','⚙','Engineering','งานวิศวกรรม / ระบบอาคาร','#F97316','HARD'],['fac','🏗','Facility','งานอาคารสถานที่','#3B82F6','HARD'],
+  ['hk','🧹','Housekeeping','งานแม่บ้าน / ทำความสะอาด','#14B8A6','SOFT'],['sec','🛡','Security','งานรักษาความปลอดภัย','#A855F7','SOFT'],
+  ['pest','🐜','Pest Control','ควบคุมสัตว์และแมลง','#84CC16','SOFT'],['gdn','🌳','Garden','งานภูมิทัศน์ / สวน','#22C55E','SOFT'],['lin','🧺','Linen','งานผ้า / ซักรีด','#EC4899','SOFT']];
+const CC_DEMO={fac:{score:82,open:1,sla:96,wrO:1,wrC:7},hk:{score:78,open:3,sla:88,wrO:3,wrC:12},sec:{score:88,open:0,sla:97,wrO:1,wrC:5},
+  pest:{score:93,open:0,sla:100,wrO:0,wrC:2},gdn:{score:90,open:1,sla:100,wrO:1,wrC:3},lin:{score:95,open:0,sla:100,wrO:0,wrC:6}};
+const ccCharts={};
+function ccColor(v){return v>=85?'var(--green)':v>=75?'var(--yellow)':'var(--red)';}
+function renderIFMCC(){
+  const wr=bFilter(DB.get('wr',[])),ppm=bFilter(DB.get('ppm',[])),assets=bFilter(DB.get('assets',[]));
+  const d30=Date.now()-30*864e5,isDone=w=>['closed','approved','cancelled'].includes(w.status);
+  const open=wr.filter(w=>!isDone(w));
+  const T={critical:4,urgently:8,normal:24};
+  const closedM=wr.filter(w=>(w.status==='closed'||w.status==='approved')&&w.mttr!=null&&w.mttr!==''&&!isNaN(parseFloat(w.mttr)));
+  const sla=closedM.length?Math.round(closedM.filter(w=>parseFloat(w.mttr)<=(T[w.priority]||24)).length/closedM.length*100):100;
+  const now=new Date(),pd=ppm.filter(p=>p.status==='done').length;
+  const po=ppm.filter(p=>p.status==='overdue'||(p.status!=='done'&&p.planDate&&new Date(p.planDate)<now)).length;
+  const pm=(pd+po)?Math.round(pd/(pd+po)*100):100;
+  let stat=[];try{stat=JSON.parse(localStorage.getItem('alm_statutory')||'[]')||[];}catch(e){}
+  const t0=new Date();t0.setHours(0,0,0,0);
+  const stOver=stat.filter(x=>x.next&&new Date(x.next)<t0).length,stc=stat.length?Math.round((stat.length-stOver)/stat.length*100):100;
+  const svc=Object.assign({eng:{score:Math.round(sla*.4+pm*.35+stc*.25),open:open.length,sla,
+    wrO:open.length,wrC:wr.filter(w=>isDone(w)&&new Date(w.date||0).getTime()>=d30).length,real:true}},CC_DEMO);
+  const hard=Math.round((svc.eng.score+svc.fac.score)/2),soft=Math.round(['hk','sec','pest','gdn','lin'].reduce((s,k)=>s+svc[k].score,0)/5);
+  const idx=Math.round(hard*.6+soft*.4);
+  const site=(typeof CU!=='undefined'&&CU&&CU.building&&!/bhiraj/i.test(CU.building))?CU.building:'iMATOMs Demo Campus';
+  document.getElementById('cc-site').textContent=site;
+  document.getElementById('cc-site-sub').textContent=`${assets.length} สินทรัพย์ · ${wr.length} Work Request · ${ppm.length} แผน PM · ${stat.length} รายการตามกฎหมาย`;
+  const ie=document.getElementById('cc-idx');ie.textContent=idx;ie.style.color=ccColor(idx);
+  const bar=(l,v,c)=>`<div class="cc-bar"><div class="t"><span>${l}</span><span style="color:${c}">${v}%</span></div><div class="b"><i style="width:${v}%;background:${c}"></i></div></div>`;
+  document.getElementById('cc-idx-bars').innerHTML=bar('Hard Service · Engineering + Facility',hard,'var(--orange)')+bar('Soft Service · Housekeeping / Security / Pest / Garden / Linen',soft,'var(--teal)')+
+    `<button class="btn btn-secondary btn-sm" onclick="showView('floorplan')">🗺 เปิด Building Critical Status ›</button>`;
+  const k=(cls,l,v,s,c)=>`<div class="kpi ${cls}"><div class="kl">${l}</div><div class="kv ffd" style="color:${c||'inherit'}">${v}</div><div class="ks">${s}</div></div>`;
+  document.getElementById('cc-k4').innerHTML=
+    k('blue','Open Work Request',open.length,`ใหม่ ${open.filter(w=>w.status==='open').length} · กำลังทำ ${open.filter(w=>w.status!=='open').length}`,'var(--blue)')+
+    k('yellow','SLA Compliance',sla+'%','เป้าหมาย 95% · ปิดงานตามเวลา',ccColor(sla))+
+    k('orange','PM Compliance',pm+'%',`เป้าหมาย 95% · ค้าง ${po} งาน`,ccColor(pm))+
+    k('green','Statutory Compliance',stc+'%',`${stOver} รายการเลยกำหนด`,ccColor(stc));
+  document.getElementById('cc-svc').innerHTML=CC_SVC.map(([id,ic,n,d,c,tg])=>{const s=svc[id];
+    return `<div class="cc-s" style="--c:${c};--vc:${ccColor(s.score)};--tgc:${tg==='HARD'?'#F97316':'#14B8A6'}" ${id==='eng'?`onclick="openReliabilityView('workrequest')" style="cursor:pointer"`:''}>
+      <div class="h"><span>${ic}</span><span class="tg">${tg}</span></div><div class="n">${n}</div><div class="d">${d}</div>
+      <div class="v">${s.score}%</div><div class="b"><i style="width:${s.score}%"></i></div>
+      <div class="f"><span>Open WR ${s.open}</span><span>SLA ${s.sla}%</span></div>${s.real?'':'<div class="cc-demo" style="margin-top:4px">DEMO</div>'}</div>`;}).join('');
+  if(typeof Chart==='undefined')return;
+  const tc='#8B949E',gc='rgba(139,148,158,.15)';
+  Object.values(ccCharts).forEach(c=>{try{c.destroy()}catch(e){}});
+  ccCharts.wr=new Chart(document.getElementById('cc-ch-wr'),{type:'bar',data:{labels:CC_SVC.map(x=>x[2]),datasets:[
+    {label:'เปิดอยู่',data:CC_SVC.map(x=>svc[x[0]].wrO),backgroundColor:'#F97316',stack:'s'},{label:'ปิดแล้ว',data:CC_SVC.map(x=>svc[x[0]].wrC),backgroundColor:'#22C55E',stack:'s'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc}}},scales:{x:{stacked:true,ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{stacked:true,ticks:{color:tc},grid:{color:gc}}}}});
+  ccCharts.radar=new Chart(document.getElementById('cc-ch-radar'),{type:'radar',data:{labels:CC_SVC.map(x=>x[2]),datasets:[
+    {label:'Score',data:CC_SVC.map(x=>svc[x[0]].score),borderColor:'#F97316',backgroundColor:'rgba(249,115,22,.18)',pointRadius:3},
+    {label:'Target',data:CC_SVC.map(()=>90),borderColor:'#8B949E',borderDash:[5,4],backgroundColor:'transparent',pointRadius:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc}}},scales:{r:{min:50,max:100,ticks:{color:tc,backdropColor:'transparent',stepSize:10},grid:{color:gc},angleLines:{color:gc},pointLabels:{color:tc,font:{size:11}}}}}});
+}
+
+/* ── Smart Work Plan (Staff Academy) ── */
+const WP_TEAM=['ช่างสมชาย','ช่างวิชัย','ช่างอนันต์','คุณมาลี (หัวหน้างาน)','ช่างประเสริฐ','ช่างวันชัย'];
+const WP_TYPE={PM:['#A855F7','PM'],OM:['#14B8A6','OM'],WR:['#F97316','WR'],TR:['#3B82F6','อบรม'],OT:['#8B949E','อื่น ๆ']};
+let wpStart=null;
+function wpMonday(d){d=new Date(d);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;}
+function wpIso(d){return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);}
+function wpTeam(){
+  let t=[];try{t=(JSON.parse(localStorage.getItem('alm_techNames')||'[]')||[]).map(x=>typeof x==='string'?x:(x&&x.name)).filter(Boolean);}catch(e){}
+  return t.length?t.slice(0,10):WP_TEAM;
+}
+function wpTasks(){
+  let L=DB.get('workplan',[]);
+  if(!L.length){   // demo seed for the current week
+    const m=wpMonday(new Date()),T=wpTeam(),S=[['ตรวจ OM ห้องเครื่อง Chiller','OM','M',2],['PM ปั๊มน้ำดี','PM','M',3],['ซ่อมไฟส่องสว่างลานจอด','WR','A',2],
+      ['อบรม Fire Safety ประจำปี','TR','A',3],['ตรวจ Filter AHU ชั้น 2','PM','M',2],['เดินตรวจ Generator (Weekly test)','OM','M',1],['จัดเก็บอะไหล่ / Stock','OT','A',2],['ซ่อมประตูอัตโนมัติ','WR','M',3]];
+    L=[];T.forEach((who,i)=>{for(let k=0;k<4;k++){const s=S[(i*3+k)%S.length],d=new Date(m);d.setDate(d.getDate()+((i+k*2)%5));
+      L.push({id:'WP-'+(i*10+k+1),who,date:wpIso(d),task:s[0],type:s[1],shift:s[2],hrs:s[3],done:d<new Date(new Date().setHours(0,0,0,0))});}});
+    DB.set('workplan',L);
+  }
+  return L;
+}
+function wpShift(n){wpStart=n===0?wpMonday(new Date()):new Date((wpStart||wpMonday(new Date())).getTime()+n*864e5);renderWP();}
+function renderWP(){
+  if(!wpStart)wpStart=wpMonday(new Date());
+  const days=Array.from({length:7},(_,i)=>{const d=new Date(wpStart);d.setDate(d.getDate()+i);return d;}),iso=days.map(wpIso),todayIso=wpIso(new Date());
+  const team=wpTeam(),man=wpTasks().filter(t=>iso.includes(t.date));
+  const auto=bFilter(DB.get('ppm',[])).filter(p=>p.planDate&&iso.includes(String(p.planDate).slice(0,10))).map(p=>({id:'PPM:'+p.id,auto:true,
+    who:team.includes(p.assign)?p.assign:team[0],date:String(p.planDate).slice(0,10),task:'PPM · '+(p.name||p.id),type:'PM',shift:'M',hrs:2,done:p.status==='done'}));
+  const all=man.concat(auto);
+  document.getElementById('wp-week').textContent='สัปดาห์ '+days[0].toLocaleDateString('th-TH',{day:'numeric',month:'short'})+' – '+days[6].toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+  const hrsOf=w=>all.filter(t=>t.who===w).reduce((s,t)=>s+(+t.hrs||0),0);
+  const over=team.filter(w=>hrsOf(w)>40).length,done=all.filter(t=>t.done).length,hrs=all.reduce((s,t)=>s+(+t.hrs||0),0);
+  document.getElementById('wp-kpi').innerHTML=
+    `<div class="kpi blue"><div class="kl">งานสัปดาห์นี้</div><div class="kv ffd">${all.length}</div><div class="ks">PPM อัตโนมัติ ${auto.length} งาน</div></div>`+
+    `<div class="kpi green"><div class="kl">เสร็จแล้ว</div><div class="kv ffd">${all.length?Math.round(done/all.length*100):0}%</div><div class="ks">${done}/${all.length} งาน</div></div>`+
+    `<div class="kpi orange"><div class="kl">ชั่วโมงงานรวม</div><div class="kv ffd">${hrs}</div><div class="ks">ทีม ${team.length} คน · ความจุ ${team.length*40} ชม.</div></div>`+
+    `<div class="kpi red"><div class="kl">ภาระงานเกิน 40 ชม.</div><div class="kv ffd">${over}</div><div class="ks">คน</div></div>`;
+  const dn=['จ.','อ.','พ.','พฤ.','ศ.','ส.','อา.'];
+  let h='<div class="wp-h">ทีม / ภาระงาน</div>'+days.map((d,i)=>`<div class="wp-h${iso[i]===todayIso?' today':''}">${dn[i]} ${d.getDate()}</div>`).join('');
+  team.forEach((w,wi)=>{const hr=hrsOf(w),pc=Math.min(100,hr/40*100),c=hr>40?'var(--red)':hr>32?'var(--yellow)':'var(--green)';
+    h+=`<div class="wp-p"><b>${v1Esc(w)}</b><small>${hr} / 40 ชม.</small><div class="wp-u"><i style="width:${pc}%;background:${c}"></i></div></div>`;
+    iso.forEach(d=>{h+=`<div class="wp-c" onclick="wpOpen(null,${wi},'${d}')">`+all.filter(t=>t.who===w&&t.date===d).map(t=>{const ty=WP_TYPE[t.type]||WP_TYPE.OT;
+      return `<div class="wp-t${t.done?' done':''}${t.auto?' auto':''}" style="--tc:${ty[0]}" title="${v1Esc(t.task)} · ${ty[1]} · ${t.hrs} ชม."${t.auto?' onclick="event.stopPropagation()"':` onclick="event.stopPropagation();wpOpen('${v1Esc(t.id)}')"`}>${v1Esc(t.shift)} · ${v1Esc(t.task)}</div>`;}).join('')+'</div>';});});
+  const g=document.getElementById('wp-grid');g.innerHTML=h;
+}
+function wpOpen(id,wi,date){
+  const team=wpTeam(),t=id?wpTasks().find(x=>x.id===id):null;
+  document.getElementById('wp-m-who').innerHTML=team.map(w=>`<option>${v1Esc(w)}</option>`).join('');
+  document.getElementById('wp-m-title').textContent=t?'✏ แก้ไขงาน':'🗓 เพิ่มงานในแผน';
+  document.getElementById('wp-m-id').value=t?t.id:'';
+  document.getElementById('wp-m-task').value=t?t.task:'';
+  document.getElementById('wp-m-who').value=t?t.who:(team[wi]||team[0]);
+  document.getElementById('wp-m-type').value=t?t.type:'PM';
+  document.getElementById('wp-m-date').value=t?t.date:(date||wpIso(new Date()));
+  document.getElementById('wp-m-shift').value=t?t.shift:'M';
+  document.getElementById('wp-m-hrs').value=t?t.hrs:2;
+  document.getElementById('wp-m-done').checked=!!(t&&t.done);
+  document.getElementById('wp-m-del').style.display=t?'':'none';
+  openModal('m-wp');
+}
+function wpSave(){
+  const g=k=>document.getElementById('wp-m-'+k).value;
+  const task=g('task').trim();if(!task){showToast('⚠ กรุณาใส่ชื่องาน');return;}
+  const L=wpTasks(),id=g('id')||('WP-'+Date.now().toString(36));
+  const rec={id,task,who:g('who'),type:g('type'),date:g('date'),shift:g('shift'),hrs:Math.max(.5,parseFloat(g('hrs'))||1),done:document.getElementById('wp-m-done').checked};
+  const i=L.findIndex(x=>x.id===id);if(i>=0)L[i]=rec;else L.push(rec);
+  DB.set('workplan',L);closeModal('m-wp');renderWP();showToast('✅ บันทึกแผนงานแล้ว');
+}
+function wpDelete(){
+  const id=document.getElementById('wp-m-id').value;if(!id||!confirm('ลบงานนี้ออกจากแผน?'))return;
+  DB.set('workplan',wpTasks().filter(x=>x.id!==id));closeModal('m-wp');renderWP();
+}
+
+/* ── Security & Audit (Admin & Security) ── */
+const SA_CTRL=[
+  ['tls','HTTPS / TLS ทุกการเชื่อมต่อ','เว็บ (GitHub Pages) และ API ผ่าน HTTPS',3,'ok'],
+  ['hash','รหัสผ่านเก็บแบบ bcrypt (cost 12)','server.js ใช้ bcrypt.hash(…, 12) — ไม่เก็บรหัสแบบข้อความ',3,'ok'],
+  ['jwt','JWT หมดอายุ + JWT_SECRET ใน .env','Token อายุ 8 ชม. · ตรวจว่า .env ตั้ง JWT_SECRET แล้ว (ห้ามใช้ค่า default)',3,'partial'],
+  ['helmet','HTTP Security Headers (helmet)','เปิดใช้ใน server.js',2,'ok'],
+  ['rate','Rate limit API','200 ครั้ง / 15 นาที / IP',2,'ok'],
+  ['lockout','ล็อกบัญชีเมื่อเดารหัสผิดซ้ำ','ยังไม่มีตัวจำกัดเฉพาะหน้า Login — ควรเพิ่ม (เช่น ผิด 5 ครั้ง ล็อก 15 นาที)',3,'todo'],
+  ['cors','CORS จำกัดโดเมน (ALLOWED_ORIGINS)','ถ้าไม่ตั้งค่าใน .env ระบบจะอนุญาตทุกโดเมน (*)',2,'partial'],
+  ['rbac','สิทธิ์ตามบทบาท + แยกข้อมูลตามอาคาร','admin / manager / user · building_id',3,'ok'],
+  ['mfa','ยืนยันตัวตน 2 ชั้น (2FA / OTP)','ยังไม่มี — แนะนำสำหรับบัญชี Admin',2,'todo'],
+  ['audit','Audit log การเข้าระบบและการแก้ไขข้อมูล','ตอนนี้มีเฉพาะ last_login — ควรมีตารางบันทึกเหตุการณ์',2,'todo'],
+  ['backup','Backup ฐานข้อมูลอัตโนมัติ + เก็บสำเนานอกเครื่อง','มี backup-db.sh บน server · ตรวจ cron และที่เก็บนอกเครื่อง',3,'partial'],
+  ['patch','อัปเดต Node.js / OS ตามรอบความปลอดภัย','อัปเดต Node.js 22.23.4 แล้ว (ต.ค. 2026) · มีอัปเดต Ubuntu ค้าง',2,'partial'],
+  ['fw','Firewall เปิดเฉพาะพอร์ตที่จำเป็น','ตรวจ DigitalOcean Cloud Firewall: 22 / 80 / 443',2,'partial'],
+  ['secret','ไม่มีรหัส / คีย์ในโค้ดบน GitHub','ใช้ .env บน server · ไม่ commit .env',3,'ok']];
+const SA_LV={ok:['var(--green)','✅ ผ่าน',1],partial:['var(--yellow)','🟡 บางส่วน',.5],todo:['var(--red)','🔴 ต้องทำ',0]};
+let saUsers=null,saErr='';
+function saStatus(){const o=DB.get('secControls',{})||{};return SA_CTRL.map(c=>Object.assign({id:c[0],n:c[1],d:c[2],w:c[3],s:(o[c[0]]&&o[c[0]].s)||c[4],by:o[c[0]]&&o[c[0]].by,at:o[c[0]]&&o[c[0]].at}));}
+function saCycle(id){
+  const o=DB.get('secControls',{})||{},cur=saStatus().find(x=>x.id===id),nx={ok:'partial',partial:'todo',todo:'ok'}[cur.s];
+  o[id]={s:nx,by:(typeof CU!=='undefined'&&CU&&(CU.name||CU.username))||'admin',at:new Date().toISOString()};DB.set('secControls',o);renderSecAudit(true);
+}
+async function saLoadUsers(){
+  try{const r=await fetch(API_BASE+'/users',{headers:API.headers()});if(!r.ok)throw new Error('HTTP '+r.status);saUsers=await r.json();saErr='';}
+  catch(e){saUsers=[];saErr='โหลดรายชื่อผู้ใช้จาก server ไม่ได้ ('+e.message+') — ต้องเข้าระบบด้วยบัญชี Admin ที่เชื่อม server';}
+}
+async function renderSecAudit(skipFetch){
+  if(!skipFetch||saUsers===null)await saLoadUsers();
+  const C=saStatus(),tw=C.reduce((s,c)=>s+c.w,0),sc=Math.round(C.reduce((s,c)=>s+c.w*SA_LV[c.s][2],0)/tw*100);
+  const se=document.getElementById('sa-score');se.textContent=sc+'%';se.style.color=sc>=85?'var(--green)':sc>=65?'var(--yellow)':'var(--red)';
+  document.getElementById('sa-score-sub').textContent=`ผ่าน ${C.filter(c=>c.s==='ok').length} · บางส่วน ${C.filter(c=>c.s==='partial').length} · ต้องทำ ${C.filter(c=>c.s==='todo').length}`;
+  document.getElementById('sa-controls').innerHTML=C.sort((a,b)=>SA_LV[a.s][2]-SA_LV[b.s][2]).map(c=>`<div class="sa-row"><div class="n"><b>${v1Esc(c.n)}</b><div>${v1Esc(c.d)}${c.by?` · ยืนยันโดย ${v1Esc(c.by)} ${new Date(c.at).toLocaleDateString('th-TH')}`:''}</div></div>
+    <button class="btn btn-secondary btn-sm" style="color:${SA_LV[c.s][0]};border-color:${SA_LV[c.s][0]};white-space:nowrap" onclick="saCycle('${c.id}')">${SA_LV[c.s][1]}</button></div>`).join('');
+  const U=saUsers||[],day=864e5,ago=t=>{if(!t)return null;return Math.floor((Date.now()-new Date(t).getTime())/day);};
+  const inactive=U.filter(u=>{const a=ago(u.last_login);return a===null||a>90;}).length,admins=U.filter(u=>/admin/.test(u.role||'')).length;
+  document.getElementById('sa-kpi').innerHTML=
+    `<div class="kpi blue"><div class="kl">ผู้ใช้งานทั้งหมด</div><div class="kv ffd">${U.length}</div><div class="ks">จาก server</div></div>`+
+    `<div class="kpi orange"><div class="kl">บัญชี Admin</div><div class="kv ffd">${admins}</div><div class="ks">ควรมีน้อยที่สุดเท่าที่จำเป็น</div></div>`+
+    `<div class="kpi red"><div class="kl">ไม่เข้าใช้ &gt; 90 วัน</div><div class="kv ffd">${inactive}</div><div class="ks">ควรทบทวน / ปิดบัญชี</div></div>`+
+    `<div class="kpi green"><div class="kl">ต้องทำ (Security)</div><div class="kv ffd">${C.filter(c=>c.s==='todo').length}</div><div class="ks">รายการ</div></div>`;
+  document.getElementById('sa-users').innerHTML=saErr?`<div class="alr alr-w">${v1Esc(saErr)}</div>`:
+    (U.length?`<table class="table"><thead><tr><th>ผู้ใช้</th><th>บทบาท</th><th>สถานะ</th><th>เข้าระบบล่าสุด</th></tr></thead><tbody>`+
+    U.slice().sort((a,b)=>new Date(b.last_login||0)-new Date(a.last_login||0)).map(u=>{const a=ago(u.last_login);
+      return `<tr><td><b>${v1Esc(u.full_name||u.username)}</b><div style="font-size:11px;color:var(--text3)">${v1Esc(u.username)}</div></td><td>${v1Esc(u.role)}</td><td>${v1Esc(u.status||'—')}</td>
+        <td style="color:${a===null||a>90?'var(--red)':'inherit'}">${u.last_login?new Date(u.last_login).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})+` (${a} วัน)`:'ไม่เคยเข้าระบบ'}</td></tr>`;}).join('')+'</tbody></table>'
+    :'<div style="color:var(--text3)">ไม่มีข้อมูล</div>');
+}
+function saExport(){
+  const C=saStatus(),U=saUsers||[];
+  const lines=['iMATOMs V1.0 — Security & Audit Report',new Date().toLocaleString('th-TH'),'','Control,Status,Detail']
+    .concat(C.map(c=>[c.n,SA_LV[c.s][1].replace(/^\S+\s/,''),c.d].map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')))
+    .concat(['','User,Role,Status,Last login']).concat(U.map(u=>[u.username,u.role,u.status,u.last_login||'never'].map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));a.download='iMATOMs_Security_Audit_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+}
+
+/* deep links from 3D-IFM: #ifm · #reliability · #floorplan */
+(function(){const go=()=>{const h=(location.hash||'').slice(1);if(!h||!CU)return;
+  if(h==='reliability')openReliabilityView('workrequest');else if(META[h]&&document.getElementById('view-'+h))showView(h);};
+  window.addEventListener('hashchange',go);setTimeout(go,1500);})();
 </script>
 </body>
 </html>

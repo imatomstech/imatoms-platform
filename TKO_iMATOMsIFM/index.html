@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D-IFM — iMATOMs Towards Sustainable Organization_V1.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+/* 3D-IFM (Integrated Facility Management) — front page of iMATOMs V1.0.
+   Light theme by default (toggle ◐). All site data on this page is DEMO data. */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#EEF1F5;--bg2:#FFFFFF;--bg3:#F5F7FA;--bd:#DDE2EA;--tx:#1F2937;--tx2:#4B5563;--tx3:#8A94A6;
+  --or:#F97316;--gr:#16A34A;--rd:#DC2626;--yl:#CA8A04;--bl:#2563EB;--pu:#9333EA;--te:#0D9488;
+  --font:'Sarabun',sans-serif;--fd:'Rajdhani',sans-serif;--fm:'JetBrains Mono',monospace;--sh:0 1px 3px rgba(15,23,42,.08)}
+body.dark{--bg:#0D1117;--bg2:#161B22;--bg3:#1C2333;--bd:#30363D;--tx:#E6EDF3;--tx2:#A8B3C0;--tx3:#6E7681;--sh:none}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);font-size:13px;overflow:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+/* header */
+.hd{height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--bg2);border-bottom:1px solid var(--bd);box-shadow:var(--sh)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{flex-shrink:0}
+.brand .t1{font-family:var(--fd);font-size:19px;font-weight:700;color:var(--or);line-height:1}
+.brand .t2{font-size:10px;color:var(--tx3);letter-spacing:1px}
+.chip3d{background:var(--or);color:#fff;font-family:var(--fd);font-weight:700;font-size:14px;border-radius:9px;padding:5px 10px}
+.site{display:flex;flex-direction:column;line-height:1.15}
+.site small{font-size:10px;color:var(--or);font-weight:700;letter-spacing:1px}
+.site b{font-size:14px}
+.hd-r{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hb{border:1px solid var(--bd);background:var(--bg2);color:var(--tx2);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.hb:hover{border-color:var(--or);color:var(--or)}
+.hb.or{border-color:var(--or);color:var(--or)}
+.hb.demo{border-color:rgba(202,138,4,.5);color:var(--yl);background:rgba(202,138,4,.08);cursor:default}
+.clock{font-family:var(--fm);font-size:12px;color:var(--tx3)}
+/* layout */
+.wrap{display:grid;grid-template-columns:230px 1fr 300px;gap:12px;padding:12px;height:calc(100vh - 56px)}
+.col{min-height:0;display:flex;flex-direction:column;gap:10px}
+.mid{overflow:hidden}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh)}
+/* left system cards */
+.sys{padding:11px 12px;border-top:3px solid var(--c);cursor:pointer;transition:transform .12s}
+.sys:hover{transform:translateX(2px)}
+.sys .h{display:flex;align-items:center;gap:7px;font-family:var(--fd);font-weight:700;font-size:13.5px;letter-spacing:.3px}
+.sys .h i{margin-left:auto;font-style:normal;color:var(--tx3);font-size:11px}
+.sys .b{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--pc,rgba(249,115,22,.12));color:var(--pt,var(--or))}
+.sys-list{display:none;flex-direction:column;gap:4px;margin-top:8px}
+.sys.open .sys-list{display:flex}
+.sys-list a{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:7px;background:var(--bg3);font-size:12px}
+.sys-list a:hover{color:var(--or)}
+.sys-list a small{margin-left:auto;color:var(--tx3);font-size:10px}
+.me{margin-top:auto;padding:12px}
+.me .u{display:flex;gap:9px;align-items:center}
+.me .av{width:32px;height:32px;border-radius:50%;background:var(--or);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.me .btns{display:flex;gap:6px;margin-top:10px}
+.me .btns a{flex:1;text-align:center}
+.foot{font-size:10px;color:var(--tx3);margin-top:8px;line-height:1.5}
+.foot b{color:var(--or)}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{padding:11px 13px;border-top:3px solid var(--c)}
+.kpi .l{font-size:11px;color:var(--tx3);font-weight:600}
+.kpi .v{font-family:var(--fd);font-size:28px;font-weight:700;color:var(--c);line-height:1.05}
+.kpi .s{font-size:11px;color:var(--tx3)}
+.kpi .z{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.zp{font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--zc);color:var(--zc)}
+.zp.zero{border-color:var(--bd);color:var(--tx3)}
+.zones{display:flex;gap:6px;flex-wrap:wrap}
+.zb{border:1px solid var(--bd);background:var(--bg2);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;color:var(--tx)}
+.zb .d{width:8px;height:8px;border-radius:50%;background:var(--zc)}
+.zb .n{background:var(--zc);color:#fff;border-radius:999px;font-size:10px;padding:0 6px;min-width:18px;text-align:center}
+.zb.on{border-color:var(--or);background:rgba(249,115,22,.1);color:var(--or)}
+/* 3D */
+.v3{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.v3-hd{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--bd);font-size:12px;color:var(--tx2)}
+.v3-hd .lg{display:flex;gap:9px;margin-left:auto;font-size:10.5px}
+.v3-hd .lg span:before{content:'●';margin-right:3px;color:var(--c)}
+.mb{border:1px solid var(--bd);background:var(--bg2);border-radius:7px;padding:3px 9px;font-size:11px;font-weight:700;color:var(--tx2)}
+.mb.on{background:var(--or);border-color:var(--or);color:#fff}
+#scene{flex:1;position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#FFFFFF 0%,#E7ECF3 75%);border-radius:0 0 12px 12px}
+body.dark #scene{background:radial-gradient(ellipse at 50% 40%,#1B2636 0%,#0D1117 80%)}
+#scene canvas{display:block;touch-action:none}
+.ctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:5px;z-index:3}
+.ctl button{width:30px;height:30px;border-radius:8px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-size:14px;font-weight:700}
+.ctl button:hover{border-color:var(--or);color:var(--or)}
+.lbl{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;pointer-events:auto;cursor:pointer;z-index:2;
+  background:rgba(15,23,42,.9);color:#fff;border:2px solid var(--zc);border-radius:9px;padding:4px 10px;font-family:var(--fd);font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.lbl .d{width:9px;height:9px;border-radius:50%;background:var(--zc)}
+.lbl .w{background:#F59E0B;color:#111;border-radius:6px;font-size:11px;padding:0 5px}
+.lbl.blink{animation:lb 1s infinite}
+@keyframes lb{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--zc) 35%,transparent)}}
+.iotb{position:absolute;left:10px;top:10px;z-index:3;background:rgba(15,23,42,.88);color:#fff;border:2px solid #14B8A6;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700}
+.hint{position:absolute;left:10px;bottom:8px;z-index:3;font-size:10.5px;color:var(--tx3)}
+#zp{position:absolute;left:10px;bottom:28px;z-index:4;width:300px;max-height:65%;overflow:auto;display:none;padding:12px}
+#zp.on{display:block}
+#zp .zt{display:flex;align-items:center;gap:6px;font-family:var(--fd);font-weight:700;font-size:16px}
+#zp .zt button{margin-left:auto;border:none;background:none;font-size:15px;color:var(--tx3)}
+.fl{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:7px;border:1px solid var(--bd);margin-top:5px;font-size:12px}
+.fl b{min-width:34px}
+.fl .bar{flex:1;height:6px;border-radius:3px;background:var(--bg3);overflow:hidden}
+.fl .bar i{display:block;height:100%}
+/* right panel */
+.rp{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--bd)}
+.tab{flex:1;padding:10px 4px;text-align:center;font-size:12px;font-weight:700;color:var(--tx3);cursor:pointer;border-bottom:2px solid transparent}
+.tab.on{color:var(--or);border-color:var(--or)}
+.tab .n{display:inline-block;background:var(--bg3);border-radius:999px;font-size:10px;padding:0 6px;margin-left:4px}
+.list{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:7px}
+.it{border:1px solid var(--bd);border-left:3px solid var(--c);border-radius:9px;padding:8px 9px;background:var(--bg2)}
+.it .a{display:flex;gap:6px;align-items:flex-start}
+.it .a b{font-size:12.5px;flex:1}
+.it .id{font-family:var(--fm);font-size:10px;color:var(--tx3)}
+.it .m{font-size:11px;color:var(--tx3);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap}
+.it .st{margin-left:auto;font-weight:700;color:var(--c)}
+.pr{font-size:10px;font-weight:800;color:#fff;background:var(--c);border-radius:5px;padding:1px 6px}
+.it.blink{animation:ib 1s infinite}
+@keyframes ib{50%{background:color-mix(in srgb,var(--c) 10%,var(--bg2))}}
+.iot{display:flex;align-items:center;gap:9px}
+.iot .v{margin-left:auto;font-family:var(--fd);font-size:20px;font-weight:700;color:var(--c)}
+.new{margin:8px;border:none;border-radius:10px;background:var(--or);color:#fff;font-weight:700;font-size:14px;padding:11px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:50}
+.ov.on{display:flex}
+.md{width:440px;max-width:94vw;padding:18px}
+.md h3{font-family:var(--fd);font-size:18px;margin-bottom:12px}
+.fg{margin-bottom:10px}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--tx3);margin-bottom:4px}
+.fc{width:100%;border:1px solid var(--bd);background:var(--bg3);color:var(--tx);border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+@media(max-width:1100px){.wrap{grid-template-columns:1fr;overflow:auto;height:auto}body{overflow:auto}.v3{min-height:520px}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="hd">
+  <div class="brand">
+    <svg viewBox="0 0 80 80" width="34" height="34"><ellipse cx="40" cy="40" rx="36" ry="13" fill="none" stroke="#3B82F6" stroke-width="3"/><ellipse cx="40" cy="40" rx="36" ry="13" fill="none" stroke="#F97316" stroke-width="3" transform="rotate(60,40,40)"/><ellipse cx="40" cy="40" rx="36" ry="13" fill="none" stroke="#22C55E" stroke-width="3" transform="rotate(120,40,40)"/><circle cx="40" cy="40" r="9" fill="#F97316"/></svg>
+    <div><div class="t1">iMATOMs</div><div class="t2">TOWARDS SUSTAINABLE ORGANIZATION · V1.0</div></div>
+  </div>
+  <span class="chip3d">3D-IFM</span>
+  <div class="site"><small>INTEGRATED FACILITY MANAGEMENT</small><b id="site-name">—</b></div>
+  <div class="hd-r">
+    <span class="hb demo" title="ข้อมูลในหน้านี้เป็นข้อมูลจำลองสำหรับสาธิต">DEMO DATA</span>
+    <span class="clock" id="clock"></span>
+    <a class="hb" href="../TKO_iMATOMsIoT/" title="IoT Monitoring">📡 IoT</a>
+    <a class="hb or" href="../TKO_iMATOMsFM/" title="ระบบหลังบ้าน (Back office)">🏠 หลังบ้าน</a>
+    <a class="hb" href="../TKO_iMATOMsMobileAPP/" title="Mobile App">📱 Mobile</a>
+    <button class="hb" onclick="toggleTheme()" title="ธีมสว่าง / มืด">◐</button>
+    <a class="hb" href="../" title="กลับหน้า Platform">⌂</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- LEFT · system cards -->
+  <aside class="col">
+    <div class="card sys" style="--c:#2563EB" onclick="this.classList.toggle('open')">
+      <div class="h">🏢 SMART BUILDING SYSTEM<i>▸</i></div>
+      <div class="b"><span class="pill" style="--pc:rgba(37,99,235,.12);--pt:#2563EB">4 ระบบ</span></div>
+      <div class="sys-list" onclick="event.stopPropagation()">
+        <a href="../TKO_iMATOMsFM/ops/chiller.html" target="_blank" rel="noopener">❄ Chiller Plant<small>HVAC</small></a>
+        <a href="../TKO_iMATOMsFM/ops/vrf.html" target="_blank" rel="noopener">🧊 VRF Plant<small>HVAC</small></a>
+        <a href="../TKO_iMATOMsFM/ops/iahu.html" target="_blank" rel="noopener">🌀 iAHU SMART<small>HVAC</small></a>
+        <a href="../TKO_iMATOMsFM/ops/generator.html" target="_blank" rel="noopener">⚡ Generator<small>ER / GEN</small></a>
+      </div>
+    </div>
+    <a class="card sys" style="--c:#F97316" href="../TKO_iMATOMsFM/#reliability">
+      <div class="h">🧰 RELIABILITY SYSTEM<i>▸</i></div><div class="b" id="sys-rel"></div></a>
+    <a class="card sys" style="--c:#9333EA" href="../TKO_iMATOMsAsset/">
+      <div class="h">🔮 PREDICTIVE SYSTEM<i>▸</i></div><div class="b" id="sys-pred"></div></a>
+    <a class="card sys" style="--c:#2563EB" href="../TKO_iMATOMsMobileAPP/">
+      <div class="h">🎧 HELPDESK<i>▸</i></div><div class="b" id="sys-help"></div></a>
+    <a class="card sys" style="--c:#DC2626" href="../TKO_iMATOMsFM/">
+      <div class="h">📊 REPORT &amp; MONITOR<i>▸</i></div><div class="b" id="sys-rep"></div></a>
+    <div class="card me">
+      <div class="u"><div class="av" id="me-av">D</div><div><b id="me-name">Demo User</b><div style="font-size:11px;color:var(--tx3)" id="me-role">ผู้ชม (Demo)</div></div></div>
+      <div class="btns"><a class="hb" href="../TKO_iMATOMsFM/">⚙ หลังบ้าน</a><a class="hb" href="../">⎋ ออก</a></div>
+      <div class="foot"><b>iMATOMs · 3D-IFM</b><br>Hard + Soft Services · 2026<br>Mr.Kittanan Onsee · iMATOMs System Engineering Developer</div>
+    </div>
+  </aside>
+
+  <!-- CENTER -->
+  <main class="col mid">
+    <div class="kpis" id="kpis"></div>
+    <div class="zones" id="zones"></div>
+    <div class="card v3">
+      <div class="v3-hd">🏙 อาคาร — แตะอาคารเพื่อดูรายละเอียด
+        <div class="lg"><span style="--c:#16A34A">ปกติ</span><span style="--c:#F97316">WR</span><span style="--c:#2563EB">HARD</span><span style="--c:#9333EA">PPM</span><span style="--c:#0D9488">SOFT</span><span style="--c:#DC2626">วิกฤต</span></div>
+        <button class="mb on" id="m3d" onclick="setMode('3d')">3D</button><button class="mb" id="m2d" onclick="setMode('2d')">2D</button>
+      </div>
+      <div id="scene">
+        <div class="iotb" id="iotb">📡 IoT —</div>
+        <div class="ctl"><button onclick="pan(1)" title="เลื่อนขึ้น">▲</button><button onclick="pan(-1)" title="เลื่อนลง">▼</button><button onclick="zoom(.85)" title="ซูมเข้า">＋</button><button onclick="zoom(1.18)" title="ซูมออก">－</button><button onclick="resetCam()" title="รีเซ็ตมุมกล้อง">⟳</button></div>
+        <div class="card" id="zp"></div>
+        <div class="hint">ลาก = หมุน · คลิกขวาลาก = เลื่อน · ล้อเมาส์ = ซูม · คลิกอาคาร = ดูรายละเอียด</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT -->
+  <aside class="card rp">
+    <div class="tabs">
+      <div class="tab" data-t="alert" onclick="setTab('alert')">🔔 แจ้งเตือน<span class="n" id="n-alert">0</span></div>
+      <div class="tab on" data-t="wr" onclick="setTab('wr')">🛠 Work Request<span class="n" id="n-wr">0</span></div>
+      <div class="tab" data-t="iot" onclick="setTab('iot')">📡 IoT<span class="n" id="n-iot">0</span></div>
+    </div>
+    <div class="list" id="list"></div>
+    <button class="new" onclick="openNew()">＋ แจ้งงาน</button>
+  </aside>
+</div>
+
+<div class="ov" id="ov">
+  <div class="card md">
+    <h3>＋ แจ้งงาน (Work Request)</h3>
+    <div class="fr">
+      <div class="fg"><label>อาคาร / โซน</label><select class="fc" id="n-zone"></select></div>
+      <div class="fg"><label>ชั้น</label><select class="fc" id="n-floor"></select></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>บริการ</label><select class="fc" id="n-svc"></select></div>
+      <div class="fg"><label>ความสำคัญ</label><select class="fc" id="n-pr"><option>P1</option><option>P2</option><option selected>P3</option><option>P4</option></select></div>
+    </div>
+    <div class="fg"><label>รายละเอียด *</label><input class="fc" id="n-desc" placeholder="เช่น แอร์ไม่เย็น ห้องประชุม 2"></div>
+    <div style="font-size:11px;color:var(--tx3)">โหมดสาธิต — บันทึกในเครื่องนี้เท่านั้น · งานจริงแจ้งผ่าน หลังบ้าน หรือ Mobile App</div>
+    <div class="mf"><button class="hb" onclick="closeNew()">ยกเลิก</button><button class="hb or" onclick="saveNew()">💾 บันทึก</button></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   iMATOMs V1.0 · 3D-IFM — DEMO campus model (no real site data)
+   ═══════════════════════════════════════════════════════════════════════ */
+const SVC={eng:['⚙','Engineering','#2563EB','hard'],fac:['🏗','Facility','#0EA5E9','hard'],hk:['🧹','Housekeeping','#0D9488','soft'],
+  sec:['🛡','Security','#9333EA','soft'],pest:['🐜','Pest Control','#65A30D','soft'],gdn:['🌳','Garden','#16A34A','soft'],lin:['🧺','Linen','#DB2777','soft']};
+const PR_C={P1:'#DC2626',P2:'#F97316',P3:'#CA8A04',P4:'#64748B'};
+const ST_C={'New':'#2563EB','Assigned':'#9333EA','In Progress':'#F97316','On Hold':'#64748B'};
+/* zones: blocks = [x, z, w, d, floors] in metres-ish scene units */
+const SITE={name:'iMATOMs Demo Campus',zones:[
+  {id:'A',name:'Tower A',kind:'office',units:72,color:'#F97316',blocks:[[-23,-9,7,7,6],[-15,-11,7,7,6],[-19,-1,7,7,5]]},
+  {id:'B',name:'Tower B',kind:'office',units:88,color:'#2563EB',blocks:[[8,6,7,7,5],[16,6,7,7,5],[8,14,7,7,4],[16,14,7,7,4]]},
+  {id:'C',name:'Tower C',kind:'office',units:64,color:'#0D9488',blocks:[[-22,8,7,7,4],[-14,8,7,7,4],[-18,16,7,7,3]]},
+  {id:'P1',name:'Carpark P1',kind:'carpark',units:52,color:'#9333EA',blocks:[[-3,-16,12,10,8]]},
+  {id:'P2',name:'Carpark P2',kind:'carpark',units:42,color:'#DB2777',blocks:[[13,-12,11,10,7]]}
+]};
+const NAMES=['ช่างสมชาย','ช่างวิชัย','คุณมาลี','คุณสมใจ','รปภ.ประเสริฐ','คุณวันดี','ช่างอนันต์'];
+const DEMO_WR=[
+  ['แอร์ไม่เย็น · FCU ห้องประชุม 2','eng','A',3,'P2','On Hold',190],
+  ['น้ำรั่วซึมฝ้า · ทางเดินลิฟต์','fac','B',2,'P3','New',35],
+  ['ขยะล้นถัง · หน้าลิฟต์โดยสาร','hk','P1',1,'P3','On Hold',260],
+  ['หลอดไฟดับ · บันไดหนีไฟ','eng','C',4,'P4','In Progress',80],
+  ['พบแมลงสาบ · ห้องเก็บของชั้น G','pest','B',1,'P3','Assigned',55],
+  ['ประตูไม้กั้นค้าง · ทางเข้า P2','sec','P2',1,'P1','In Progress',25],
+  ['ทำความสะอาดห้องน้ำ · ชั้น 3','hk','A',3,'P4','In Progress',140],
+  ['กิ่งไม้ใหญ่บังป้าย · ลานจอดรถ','gdn','P1',1,'P4','Assigned',600],
+  ['ปั๊มน้ำดีมีเสียงดัง · ห้องปั๊ม','eng','B',1,'P2','New',15],
+  ['ผ้าเช็ดมือหมด · ห้องน้ำหญิงชั้น 2','lin','C',2,'P4','New',40]
+];
+const DEMO_IOT=[
+  {id:'IOT-01',ic:'💧',name:'ระดับน้ำ ถังเก็บน้ำใต้ดิน',zone:'B',unit:'%',base:78,amp:6,lo:30,hi:101},
+  {id:'IOT-02',ic:'🌬',name:'CO₂ ห้องประชุมใหญ่',zone:'A',unit:'ppm',base:820,amp:260,lo:0,hi:1000},
+  {id:'IOT-03',ic:'⚡',name:'กำลังไฟ MDB-1',zone:'B',unit:'kW',base:410,amp:90,lo:0,hi:600},
+  {id:'IOT-04',ic:'🌡',name:'อุณหภูมิ ห้อง Server',zone:'C',unit:'°C',base:23.5,amp:1.6,lo:18,hi:27},
+  {id:'IOT-05',ic:'⛽',name:'น้ำมัน Generator',zone:'P1',unit:'%',base:71,amp:0.4,lo:50,hi:101}
+];
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let selZone=null, tab='wr';
+
+function wrList(){
+  const now=Date.now();
+  const base=DEMO_WR.map((w,i)=>({id:'WR-D'+String(101+i),title:w[0],svc:w[1],zone:w[2],floor:w[3],pr:w[4],status:w[5],ts:now-w[6]*60000,who:NAMES[i%NAMES.length]}));
+  return LS.get('ifm_demo_wr',[]).concat(base);
+}
+const SLA_MIN={P1:30,P2:120,P3:480,P4:1440};
+const overSla=w=>(Date.now()-w.ts)/60000>SLA_MIN[w.pr];
+function iotNow(){
+  const t=Date.now()/1000;
+  return DEMO_IOT.map((s,i)=>{const v=s.base+s.amp*Math.sin(t/37+i*1.7)*(i===1?1.1:1);const bad=v<s.lo||v>s.hi;return Object.assign({},s,{v,bad});});
+}
+function zoneStat(z){
+  const w=wrList().filter(x=>x.zone===z.id),i=iotNow().filter(x=>x.zone===z.id&&x.bad);
+  const crit=w.some(x=>x.pr==='P1'||x.pr==='P2')||i.length>0;
+  const fl={};w.forEach(x=>{fl[x.floor]=(fl[x.floor]||0)+1});
+  const abn=Math.min(z.units,w.length*2+i.length*3);
+  return {w,i,crit,act:w.length>0,abn,fl,col:crit?'#DC2626':w.length?'#F97316':'#16A34A'};
+}
+
+/* ── KPI + zone chips + left cards + right list ── */
+function renderPanels(){
+  const W=wrList(),I=iotNow(),Z=SITE.zones.map(z=>Object.assign({z},zoneStat(z)));
+  const total=SITE.zones.reduce((s,z)=>s+z.units,0),abn=Z.reduce((s,x)=>s+x.abn,0),okPct=Math.round((total-abn)/total*100);
+  const floors=SITE.zones.reduce((s,z)=>s+Math.max(...z.blocks.map(b=>b[4])),0);
+  const actFloors=Z.reduce((s,x)=>s+Object.keys(x.fl).length,0);
+  const over=W.filter(overSla).length;
+  const chips=(fn,c)=>Z.map(x=>{const n=fn(x);return `<span class="zp${n?'':' zero'}" style="--zc:${c||x.col}">${esc(x.z.id)}(${n})</span>`}).join('');
+  document.getElementById('kpis').innerHTML=
+    `<div class="card kpi" style="--c:#16A34A"><div class="l">พื้นที่ปกติ</div><div class="v">${okPct}%</div><div class="s">${total-abn}/${total} พื้นที่</div><div class="z">${Z.map(x=>`<span class="zp" style="--zc:${x.abn?'#F97316':'#16A34A'}">${x.z.id}(${Math.round((x.z.units-x.abn)/x.z.units*100)}%)</span>`).join('')}</div></div>`+
+    `<div class="card kpi" style="--c:#DC2626"><div class="l">พื้นที่วิกฤต</div><div class="v">${Z.filter(x=>x.crit).length}</div><div class="s">อาคาร/โซน · แจ้งเตือนรวม ${I.filter(x=>x.bad).length+over}</div><div class="z">${chips(x=>x.crit?x.w.filter(w=>w.pr==='P1'||w.pr==='P2').length+x.i.length:0,'#DC2626')}</div></div>`+
+    `<div class="card kpi" style="--c:#9333EA"><div class="l">พื้นที่มีกิจกรรม</div><div class="v">${Z.filter(x=>x.act).length}</div><div class="s">ชั้นที่มีเรื่อง ${actFloors}/${floors}</div><div class="z">${chips(x=>x.w.length,'#9333EA')}</div></div>`+
+    `<div class="card kpi" style="--c:#F97316"><div class="l">OPEN WR</div><div class="v">${W.length}</div><div class="s" style="color:${over?'#DC2626':'var(--tx3)'}">${over?'⚠ '+over+' เกิน SLA':'อยู่ใน SLA ทั้งหมด'}</div><div class="z">${chips(x=>x.w.length,'#F97316')}</div></div>`;
+  document.getElementById('zones').innerHTML=`<button class="zb${selZone?'':' on'}" onclick="pickZone(null)">🏙 ทั้งแคมปัส</button>`+
+    Z.map(x=>`<button class="zb${selZone===x.z.id?' on':''}" style="--zc:${x.col}" onclick="pickZone('${x.z.id}')"><span class="d"></span>${esc(x.z.name)}${x.w.length?`<span class="n">${x.w.length}</span>`:''}</button>`).join('');
+  const sla=W.length?Math.round((W.length-over)/W.length*100):100;
+  document.getElementById('sys-rel').innerHTML=`<span class="pill">WR ${W.length}</span><span class="pill" style="--pc:rgba(220,38,38,.1);--pt:#DC2626">SLA ${over}</span><span class="pill" style="--pc:rgba(202,138,4,.12);--pt:#CA8A04">⚠ ${I.filter(x=>x.bad).length}</span>`;
+  document.getElementById('sys-pred').innerHTML=`<span class="pill" style="--pc:rgba(147,51,234,.12);--pt:#9333EA">เสี่ยง ${7+Z.filter(x=>x.crit).length*2}</span>`;
+  document.getElementById('sys-help').innerHTML=`<span class="pill">ค้าง ${W.filter(w=>w.status!=='In Progress').length}</span><span class="pill" style="--pc:rgba(220,38,38,.1);--pt:#DC2626">SLA ${over}</span>`;
+  document.getElementById('sys-rep').innerHTML=`<span class="pill" style="--pc:rgba(202,138,4,.12);--pt:#CA8A04">SLA ${sla}%</span>`;
+  document.getElementById('iotb').textContent=`📡 IoT ${I.length} · ⚠ ${I.filter(x=>x.bad).length}`;
+  renderList();
+  if(selZone)renderZonePanel(selZone);
+  labelState(Z);
+}
+function renderList(){
+  const W=wrList().filter(w=>!selZone||w.zone===selZone).sort((a,b)=>b.ts-a.ts),I=iotNow().filter(s=>!selZone||s.zone===selZone);
+  const zn=id=>(SITE.zones.find(z=>z.id===id)||{}).name||id;
+  const alerts=[].concat(I.filter(s=>s.bad).map(s=>({c:'#DC2626',t:s.ic+' '+s.name,m:'ค่า '+s.v.toFixed(s.unit==='°C'?1:0)+' '+s.unit+' · เกินเกณฑ์',z:s.zone,blink:true})),
+    W.filter(overSla).map(w=>({c:'#F97316',t:'เกิน SLA · '+w.title,m:w.id+' · '+w.pr+' · '+mins(w.ts),z:w.zone})));
+  document.getElementById('n-alert').textContent=alerts.length;document.getElementById('n-wr').textContent=W.length;document.getElementById('n-iot').textContent=I.length;
+  let h='';
+  if(tab==='wr')h=W.map(w=>{const s=SVC[w.svc];return `<div class="it${w.pr==='P1'?' blink':''}" style="--c:${PR_C[w.pr]}"><div class="a"><span>${s[0]}</span><b>${esc(w.title)}</b><span class="pr">${w.pr}</span></div>
+      <div class="m"><span class="id">${esc(w.id)}</span><span>${esc(zn(w.zone))} · ชั้น ${w.floor}</span><span>👤 ${esc(w.who)}</span><span class="st" style="--c:${ST_C[w.status]||'#64748B'}">● ${esc(w.status)}</span></div></div>`}).join('');
+  else if(tab==='alert')h=alerts.map(a=>`<div class="it${a.blink?' blink':''}" style="--c:${a.c}"><div class="a"><b>${esc(a.t)}</b></div><div class="m"><span>${esc(zn(a.z))}</span><span>${esc(a.m)}</span></div></div>`).join('');
+  else h=I.map(s=>`<div class="it${s.bad?' blink':''}" style="--c:${s.bad?'#DC2626':'#0D9488'}"><div class="iot"><span style="font-size:18px">${s.ic}</span><div><b style="font-size:12.5px">${esc(s.name)}</b><div class="id">${esc(s.id)} · ${esc(zn(s.zone))}</div></div><span class="v">${s.v.toFixed(s.unit==='°C'?1:0)}<small style="font-size:11px"> ${esc(s.unit)}</small></span></div></div>`).join('');
+  document.getElementById('list').innerHTML=h||'<div style="text-align:center;color:var(--tx3);padding:24px">✅ ไม่มีรายการ</div>';
+}
+function mins(ts){const m=Math.round((Date.now()-ts)/60000);return m<60?m+' นาที':m<1440?Math.floor(m/60)+' ชม.':Math.floor(m/1440)+' วัน';}
+function setTab(t){tab=t;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.t===t));renderList();}
+function pickZone(id){selZone=id;renderPanels();const p=document.getElementById('zp');if(!id){p.classList.remove('on');}else{focusZone(id);}}
+function renderZonePanel(id){
+  const z=SITE.zones.find(x=>x.id===id);if(!z)return;const s=zoneStat(z),nf=Math.max(...z.blocks.map(b=>b[4]));
+  let fl='';for(let f=nf;f>=1;f--){const n=s.fl[f]||0;fl+=`<div class="fl"><b>${f===1?'G':f}</b><div class="bar"><i style="width:${n?Math.min(100,30+n*35):100}%;background:${n?'#F97316':'#16A34A'}"></i></div><span style="font-size:11px;color:${n?'#F97316':'var(--tx3)'}">${n?n+' WR':'ปกติ'}</span></div>`;}
+  const p=document.getElementById('zp');p.classList.add('on');
+  p.innerHTML=`<div class="zt"><span style="color:${s.col}">●</span>${esc(z.name)}<button onclick="pickZone(null)">✕</button></div>
+    <div style="font-size:11px;color:var(--tx3);margin:3px 0 4px">${z.kind==='carpark'?'อาคารจอดรถ':'อาคารสำนักงาน'} · ${z.blocks.length} อาคาร · ${z.units} พื้นที่ · IoT ผิดปกติ ${s.i.length}</div>${fl}
+    <a class="hb or" style="margin-top:9px;display:inline-flex" href="../TKO_iMATOMsFM/#floorplan">🗺 เปิด Building Critical Status ›</a>`;
+}
+
+/* ── new WR (demo, local only) ── */
+function openNew(){
+  document.getElementById('n-zone').innerHTML=SITE.zones.map(z=>`<option value="${z.id}"${z.id===selZone?' selected':''}>${esc(z.name)}</option>`).join('');
+  document.getElementById('n-svc').innerHTML=Object.keys(SVC).map(k=>`<option value="${k}">${SVC[k][0]} ${SVC[k][1]}</option>`).join('');
+  fillFloors();document.getElementById('n-zone').onchange=fillFloors;document.getElementById('n-desc').value='';
+  document.getElementById('ov').classList.add('on');
+}
+function fillFloors(){const z=SITE.zones.find(x=>x.id===document.getElementById('n-zone').value);const n=Math.max(...z.blocks.map(b=>b[4]));
+  document.getElementById('n-floor').innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i===0?'G':i+1}</option>`).join('');}
+function closeNew(){document.getElementById('ov').classList.remove('on');}
+function saveNew(){
+  const d=document.getElementById('n-desc').value.trim();if(!d){document.getElementById('n-desc').focus();return;}
+  const L=LS.get('ifm_demo_wr',[]);
+  L.unshift({id:'WR-L'+String(Date.now()).slice(-5),title:d,svc:document.getElementById('n-svc').value,zone:document.getElementById('n-zone').value,
+    floor:+document.getElementById('n-floor').value,pr:document.getElementById('n-pr').value,status:'New',ts:Date.now(),who:'—'});
+  LS.set('ifm_demo_wr',L.slice(0,30));closeNew();setTab('wr');renderPanels();
+}
+
+/* ═══════════════ 3D CAMPUS (three.js r128) ═══════════════ */
+const V={th:.78,ph:.95,rad:78,cx:0,cz:0,tcx:0,tcz:0,mode:'3d',drag:null,labels:{},pick:[],people:[],roofs:{}};
+function sRGB(h){return new THREE.Color(h).convertSRGBToLinear();}
+function facadeTex(floors,carpark){
+  const cv=document.createElement('canvas');cv.width=128;cv.height=floors*32;const c=cv.getContext('2d');
+  c.fillStyle=carpark?'#E5E7EB':'#F8FAFC';c.fillRect(0,0,128,cv.height);
+  for(let f=0;f<floors;f++){const y=f*32;
+    if(carpark){c.fillStyle='#9CA3AF';c.fillRect(0,y+12,128,12);c.fillStyle='#6B7280';for(let x=6;x<128;x+=22)c.fillRect(x,y+12,3,12);}
+    else{c.fillStyle='#334155';for(let x=8;x<124;x+=20)c.fillRect(x,y+9,13,15);c.fillStyle='rgba(125,211,252,.35)';for(let x=8;x<124;x+=20)c.fillRect(x,y+9,13,5);}
+    c.fillStyle='#CBD5E1';c.fillRect(0,y+30,128,2);}
+  const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.wrapS=THREE.RepeatWrapping;return t;
+}
+function init3D(){
+  const host=document.getElementById('scene');
+  if(!window.THREE){host.insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--tx3)">โหลด 3D ไม่ได้ — ตรวจการเชื่อมต่ออินเทอร์เน็ต</div>');return;}
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.outputEncoding=THREE.sRGBEncoding;R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  host.prepend(R.domElement);V.R=R;V.S=new THREE.Scene();V.cam=new THREE.PerspectiveCamera(36,1,.5,600);V.rc=new THREE.Raycaster();
+  V.S.add(new THREE.HemisphereLight(0xffffff,0x8090a8,.95));const d=new THREE.DirectionalLight(0xffffff,.75);d.position.set(30,60,25);V.S.add(d);
+  /* base plate + campus lot + perimeter road */
+  const base=new THREE.Mesh(new THREE.BoxGeometry(70,1.2,56),new THREE.MeshStandardMaterial({color:sRGB('#CBD5E1'),roughness:.9}));base.position.y=-.6;V.S.add(base);
+  const road=new THREE.Mesh(new THREE.BoxGeometry(66,.1,52),new THREE.MeshStandardMaterial({color:sRGB('#E5E7EB'),roughness:1}));road.position.y=.05;V.S.add(road);
+  const lot=new THREE.Mesh(new THREE.BoxGeometry(60,.14,46),new THREE.MeshStandardMaterial({color:sRGB('#C7C9F2'),roughness:.95}));lot.position.y=.07;V.S.add(lot);
+  /* trees around the edge */
+  const trunk=new THREE.MeshStandardMaterial({color:sRGB('#7C5A3A')}),leaf=new THREE.MeshStandardMaterial({color:sRGB('#2F7D32'),roughness:.8});
+  for(let i=0;i<46;i++){const a=i/46*Math.PI*2,x=Math.cos(a)*31,z=Math.sin(a)*24;if(Math.abs(x)>32)continue;
+    const g=new THREE.Group(),t=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,1,6),trunk);t.position.y=.6;g.add(t);
+    const l=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),leaf);l.position.y=1.7;l.scale.set(1,1.15,1);g.add(l);g.position.set(x,0,z);V.S.add(g);}
+  /* buildings */
+  SITE.zones.forEach(z=>{
+    const grp=new THREE.Group();grp.userData.zone=z.id;
+    z.blocks.forEach(b=>{
+      const [x,zz,w,dd,fl]=b,H=fl*1.4,car=z.kind==='carpark';
+      const side=new THREE.MeshStandardMaterial({map:facadeTex(fl,car),roughness:.6});
+      side.map.repeat.set(Math.max(1,Math.round(w/3.5)),1);
+      const top=new THREE.MeshStandardMaterial({color:sRGB('#F1F5F9'),roughness:.8});
+      const m=new THREE.Mesh(new THREE.BoxGeometry(w,H,dd),[side,side,top,top,side,side]);m.position.set(x,H/2+.12,zz);m.userData.zone=z.id;grp.add(m);V.pick.push(m);
+      const rm=new THREE.MeshStandardMaterial({color:sRGB('#16A34A'),emissive:sRGB('#16A34A'),emissiveIntensity:.15});
+      const roof=new THREE.Mesh(new THREE.BoxGeometry(w*.55,.35,dd*.4),rm);roof.position.set(x,H+.3,zz);grp.add(roof);
+      (V.roofs[z.id]=V.roofs[z.id]||[]).push(rm);
+      const rim=new THREE.Mesh(new THREE.BoxGeometry(w+.3,.25,dd+.3),new THREE.MeshStandardMaterial({color:sRGB('#FFFFFF')}));rim.position.set(x,H+.2,zz);grp.add(rim);
+    });
+    V.S.add(grp);
+    const top=Math.max(...z.blocks.map(b=>b[4]))*1.4+3,cx=z.blocks.reduce((s,b)=>s+b[0],0)/z.blocks.length,cz=z.blocks.reduce((s,b)=>s+b[1],0)/z.blocks.length;
+    const el=document.createElement('div');el.className='lbl';el.onclick=()=>pickZone(z.id);host.appendChild(el);
+    V.labels[z.id]={el,p:new THREE.Vector3(cx,top,cz),c:{x:cx,z:cz}};
+  });
+  /* people walking on the lot */
+  const pc=['#F97316','#2563EB','#9333EA','#16A34A','#DB2777','#0EA5E9'];
+  for(let i=0;i<34;i++){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:sRGB(pc[i%pc.length])});
+    const b=new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,.8,8),m);b.position.y=.55;g.add(b);
+    const h=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshStandardMaterial({color:sRGB('#F2C9A0')}));h.position.y=1.1;g.add(h);
+    g.position.set(-28+Math.random()*56,0,-20+Math.random()*40);g.userData={a:Math.random()*6.28,s:.02+Math.random()*.03};V.S.add(g);V.people.push(g);}
+  /* input */
+  const cv=R.domElement;cv.addEventListener('contextmenu',e=>e.preventDefault());
+  cv.addEventListener('pointerdown',e=>{V.drag={x:e.clientX,y:e.clientY,m:false,pan:e.button===2||e.shiftKey};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',e=>{if(!V.drag)return;const dx=e.clientX-V.drag.x,dy=e.clientY-V.drag.y;if(Math.abs(dx)+Math.abs(dy)>3)V.drag.m=true;if(!V.drag.m)return;
+    if(V.drag.pan){const k=V.rad*.0018,s=Math.sin(V.th),c=Math.cos(V.th);V.tcx-=(dx*c-dy*s)*k;V.tcz-=(-dx*s-dy*c)*k;}
+    else if(V.mode==='3d'){V.th-=dx*.007;V.ph=Math.max(.25,Math.min(1.35,V.ph-dy*.005));}
+    V.drag.x=e.clientX;V.drag.y=e.clientY;});
+  cv.addEventListener('pointerup',e=>{const d=V.drag;V.drag=null;if(d&&!d.m){const r=cv.getBoundingClientRect();
+    V.rc.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},V.cam);const h=V.rc.intersectObjects(V.pick,false)[0];if(h)pickZone(h.object.userData.zone);}});
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.1:.9);},{passive:false});
+  const loop=t=>{requestAnimationFrame(loop);
+    const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
+    if(V._w!==w||V._h!==h){V._w=w;V._h=h;R.setSize(w,h);V.cam.aspect=w/h;V.cam.updateProjectionMatrix();}
+    V.cx+=(V.tcx-V.cx)*.12;V.cz+=(V.tcz-V.cz)*.12;
+    const ph=V.mode==='2d'?.02:V.ph,th=V.mode==='2d'?0:V.th,rp=V.rad*Math.sin(ph);
+    V.cam.position.set(V.cx+rp*Math.sin(th),V.rad*Math.cos(ph),V.cz+rp*Math.cos(th));V.cam.lookAt(V.cx,0,V.cz);
+    const s=.5+.5*Math.sin(t/220);
+    Object.keys(V.roofs).forEach(id=>{const st=V.state&&V.state[id];V.roofs[id].forEach(m=>{m.emissiveIntensity=st&&st.crit?.2+.6*s:.15;});});
+    V.people.forEach(p=>{const u=p.userData;u.a+=(Math.random()-.5)*.15;p.position.x+=Math.cos(u.a)*u.s;p.position.z+=Math.sin(u.a)*u.s;
+      if(Math.abs(p.position.x)>30||Math.abs(p.position.z)>23){u.a+=Math.PI;p.position.x=Math.max(-30,Math.min(30,p.position.x));p.position.z=Math.max(-23,Math.min(23,p.position.z));}});
+    R.render(V.S,V.cam);
+    Object.keys(V.labels).forEach(id=>{const L=V.labels[id],v=L.p.clone().project(V.cam);
+      L.el.style.display=v.z<1?'flex':'none';L.el.style.left=((v.x+1)/2*w)+'px';L.el.style.top=((1-v.y)/2*h)+'px';});
+  };
+  requestAnimationFrame(loop);
+}
+function labelState(Z){
+  V.state={};
+  Z.forEach(x=>{V.state[x.z.id]=x;const L=V.labels[x.z.id];if(!L)return;
+    L.el.style.setProperty('--zc',x.col);L.el.classList.toggle('blink',x.crit);
+    L.el.innerHTML=`<span class="d"></span>${esc(x.z.name)}${x.w.length?`<span class="w">⚠${x.w.length}</span>`:''}`;
+    (V.roofs[x.z.id]||[]).forEach(m=>{m.color.copy(sRGB(x.col));m.emissive.copy(sRGB(x.col));});});
+}
+function focusZone(id){const L=V.labels[id];if(!L)return;V.tcx=L.c.x;V.tcz=L.c.z;V.rad=Math.min(V.rad,48);}
+function zoom(f){V.rad=Math.max(22,Math.min(150,V.rad*f));}
+function pan(d){const k=6*d;V.tcx-=Math.sin(V.th)*k;V.tcz-=Math.cos(V.th)*k;}
+function resetCam(){V.th=.78;V.ph=.95;V.rad=78;V.tcx=0;V.tcz=0;}
+function setMode(m){V.mode=m;document.getElementById('m3d').classList.toggle('on',m==='3d');document.getElementById('m2d').classList.toggle('on',m==='2d');}
+function toggleTheme(){document.body.classList.toggle('dark');LS.set('ifm_theme',document.body.classList.contains('dark')?'dark':'light');}
+
+/* ── boot ── */
+(function(){
+  if(LS.get('ifm_theme','light')==='dark')document.body.classList.add('dark');
+  document.getElementById('site-name').textContent=SITE.name;
+  try{const u=JSON.parse(localStorage.getItem('imatoms_user')||'null');if(u){const n=u.full_name||u.name||u.username;if(n){document.getElementById('me-name').textContent=n;document.getElementById('me-av').textContent=String(n).charAt(0).toUpperCase();document.getElementById('me-role').textContent=u.role||'ผู้ใช้งาน';}}}catch(e){}
+  init3D();renderPanels();
+  const tick=()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});};tick();
+  setInterval(tick,15000);setInterval(renderPanels,5000);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNew();});
+})();
+</script>
+</body>
+</html>

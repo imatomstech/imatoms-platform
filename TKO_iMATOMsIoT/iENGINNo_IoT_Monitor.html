@@ -160,7 +160,7 @@ input[type=range]{width:100%;accent-color:#378ADD}
         <input type="file" id="file-inp" accept="image/*" style="display:none" onchange="loadFloor(event)">
       </div>
       <div style="margin-top:0.85rem;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn" onclick="startPin('AF_Store Receiving','B1 ห้องรับสินค้า','#1D9E75')">&#128205; วาง Pin: AF_Store</button>
+        <button class="btn" onclick="startPin('Demo Sensor · Store Room','B1 ห้องเก็บของ','#1D9E75')">&#128205; วาง Pin: Demo Sensor</button>
         <button class="btn" onclick="startPin('Sensor ใหม่','—','#378ADD')">&#128205; วาง Pin: Sensor ใหม่</button>
       </div>
       <div style="font-size:11px;color:#bbb;margin-top:8px">&#9432; คลิกตำแหน่งบนแผนผังหลังกด "วาง Pin"</div>
@@ -177,7 +177,7 @@ input[type=range]{width:100%;accent-color:#378ADD}
   <div id="tab-settings" style="display:none">
     <div class="card">
       <div class="section-title">&#9881; ตั้งค่าระบบ</div>
-      <div class="settings-row"><span class="settings-label">API Server</span><span style="font-size:12px;color:#aaa" id="api-url-display">bas.imatomstech.com</span></div>
+      <div class="settings-row"><span class="settings-label">API Server</span><span style="font-size:12px;color:#aaa" id="api-url-display">Demo — ไม่เชื่อมต่อ server</span></div>
       <div class="settings-row"><span class="settings-label">สถานะการเชื่อมต่อ</span><span id="conn-detail" style="font-size:12px;color:#0f6e56">กำลังตรวจสอบ...</span></div>
       <div class="settings-row"><span class="settings-label">Poll interval</span><span style="font-size:12px;color:#aaa">10 นาที</span></div>
       <div class="settings-row"><span class="settings-label">LINE Alert</span><span class="ok" style="font-size:12px">&#10003; เปิดใช้งาน</span></div>
@@ -190,15 +190,20 @@ input[type=range]{width:100%;accent-color:#378ADD}
 </div>
 
 <script>
-const API_BASE = 'https://bas.imatomstech.com';
+/* V1.0: เซ็นเซอร์จริงถูกถอดออกแล้ว — หน้านี้ใช้ข้อมูลจำลอง (Demo) ไม่เชื่อมต่อ server ภายนอก */
 let tMax=35,tMin=20,hMax=80,hMin=30;
 let myChart=null, latestReadings=[], pendingPin=null;
+function demoReadings(){   // 48 readings · 10-min step, newest first (same shape as the old API)
+  const out=[],now=Date.now();
+  for(let i=0;i<48;i++){const t=(now-i*6e5)/1000;
+    out.push({temperature:(24.5+1.8*Math.sin(t/900)+0.3*Math.sin(t/97)).toFixed(1),humidity:(55+6*Math.sin(t/1300+1)+1.5*Math.sin(t/131)).toFixed(1),
+      timestamp:new Date(now-i*6e5).toISOString()});}
+  return out;
+}
 
 async function fetchReadings(){
   try{
-    const r=await fetch(API_BASE+'/api/sensor',{mode:'cors'});
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    const data=await r.json();
+    const data=demoReadings();
     latestReadings=data;
     setConnected(true);
     renderOverview(data);
@@ -223,8 +228,8 @@ function sendToParent(data){
   const payload={
     type:'iot-sensor-data',
     sensors:[{
-      id:'AF_Store',
-      name:'AF_Store Receiving',
+      id:'DEMO_B1',
+      name:'Demo Sensor · Store Room',
       location:'B1',
       temp:temp,
       humi:humi,
@@ -243,7 +248,7 @@ function setConnected(ok){
   const d=document.getElementById('conn-detail');
   if(ok){
     b.textContent='เชื่อมต่อแล้ว';b.className='conn-status conn-ok';
-    if(d) d.textContent='เชื่อมต่อ bas.imatomstech.com สำเร็จ';
+    if(d) d.textContent='โหมดสาธิต (ข้อมูลจำลอง)';
   }else{
     b.textContent='เชื่อมต่อไม่ได้';b.className='conn-status conn-err';
     if(d) d.textContent='ไม่สามารถเชื่อมต่อ API ได้';
@@ -290,7 +295,7 @@ function renderOverview(data){
   grid.innerHTML=`
   <div class="card">
     <div class="dev-hdr">
-      <div><div class="dev-name">AF_Store Receiving</div><div class="dev-loc">&#128205; B1 — ห้องรับสินค้า</div></div>
+      <div><div class="dev-name">Demo Sensor · Store Room</div><div class="dev-loc">&#128205; B1 — ห้องเก็บของ (Demo)</div></div>
       <div style="display:flex;align-items:center;gap:6px"><span class="dot dot-on"></span><span style="font-size:11px;color:#0f6e56">Online</span></div>
     </div>
     <div class="readings">
@@ -352,9 +357,9 @@ function onSlider(){
 async function saveThreshold(){
   const msg=document.getElementById('save-msg');
   try{
-    const r=await fetch(API_BASE+'/api/threshold',{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({temp_min:tMin,temp_max:tMax,humid_min:hMin,humid_max:hMax})});
-    msg.textContent=r.ok?'&#10003; บันทึกสำเร็จ':'&#10007; บันทึกไม่สำเร็จ';
-    msg.style.color=r.ok?'#0f6e56':'#a32d2d';
+    localStorage.setItem('iot_demo_threshold',JSON.stringify({tMin,tMax,hMin,hMax}));
+    msg.textContent='✓ บันทึกในเครื่องแล้ว (Demo)';
+    msg.style.color='#0f6e56';
   }catch(e){msg.textContent='&#10007; เชื่อมต่อไม่ได้';msg.style.color='#a32d2d';}
   setTimeout(()=>msg.textContent='',4000);
 }

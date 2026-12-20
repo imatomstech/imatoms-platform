@@ -759,6 +759,45 @@ function fmAssetFor(assetId){
   return (byNo && assetId && byNo[assetId]) || null;
 }
 
+/* V1.0 · Operation_OPT System Modules + Statutory Compliance (read-only) on mobile.
+   The system pages are the same files the web app uses (TKO_iMATOMsFM/ops/*.html). */
+const MB_SYS = [
+  { k:'chiller', ic:'❄', n:'Chiller Plant System', p:'HVAC / AC', c:'#06B6D4' },
+  { k:'vrf', ic:'🧊', n:'VRF Plant System', p:'HVAC / AC', c:'#3B82F6' },
+  { k:'iahu', ic:'🌀', n:'iAHU SMART System', p:'HVAC / AC', c:'#14B8A6' },
+  { k:'generator', ic:'⚡', n:'Generator', p:'ER / GEN', c:'#EF4444' }
+];
+function fmSys(){
+  const th = ST.lang==='th';
+  if(ST.sysOpen){
+    const s = MB_SYS.find(function(x){ return x.k===ST.sysOpen; }) || MB_SYS[0];
+    return '<div style="display:flex;flex-direction:column;gap:8px">'
+      + '<div style="display:flex;align-items:center;gap:8px"><div class="tap" data-act="sys-back" style="font-size:13px;font-weight:600;padding:5px 10px;border:1px solid var(--color-divider);border-radius:8px">← '+(th?'กลับ':'Back')+'</div>'
+      + '<b style="flex:1">'+esc(s.ic+' '+s.n)+'</b><a href="../TKO_iMATOMsFM/ops/'+s.k+'.html" target="_blank" rel="noopener" style="font-size:12px;color:var(--color-accent)">↗</a></div>'
+      + '<iframe src="../TKO_iMATOMsFM/ops/'+s.k+'.html?embedded=true" title="'+esc(s.n)+'" style="width:100%;height:calc(100vh - 230px);min-height:480px;border:1px solid var(--color-divider);border-radius:10px;background:#0D1117"></iframe></div>';
+  }
+  let h = '<div style="font-size:12px;color:var(--color-neutral-700)">'+(th?'Reliability › Engineering › Operation_OPT — แตะเพื่อเปิดระบบ (ข้อมูลจำลอง)':'Reliability › Engineering › Operation_OPT — tap to open (demo data)')+'</div>';
+  h += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' + MB_SYS.map(function(s){
+    return '<div class="tap" data-act="sys-open" data-k="'+s.k+'" style="padding:12px;border-radius:12px;border:1px solid var(--color-divider);border-top:3px solid '+s.c+'">'
+      + '<div style="font-size:24px">'+s.ic+'</div><b style="font-size:14px">'+esc(s.n)+'</b><div style="font-size:11px;color:var(--color-neutral-700)">'+esc(s.p)+'</div></div>';
+  }).join('') + '</div>';
+  /* Statutory Compliance summary (same /fm-records/statutory data as the web app) */
+  const L = fmKindData('statutory') || [], t0 = new Date(); t0.setHours(0,0,0,0);
+  const days = function(x){ return x.next ? Math.round((new Date(x.next)-t0)/864e5) : 9999; };
+  const rows = L.slice().sort(function(a,b){ return days(a)-days(b); });
+  const over = rows.filter(function(x){ return days(x)<0; }).length, due = rows.filter(function(x){ const d=days(x); return d>=0&&d<=30; }).length;
+  h += '<div style="font-family:var(--font-heading);font-size:15px;margin-top:6px">📜 Statutory Compliance</div>';
+  if(!rows.length) h += '<div style="font-size:12px;color:var(--color-neutral-700)">'+(th?'ยังไม่มีข้อมูล — เพิ่มรายการได้ที่เว็บ (Engineering › Statutory Compliance)':'No items yet — add them on the web app')+'</div>';
+  else {
+    h += '<div style="display:flex;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:700"><span style="color:#16A34A">● '+(rows.length-over-due)+' '+(th?'ถูกต้อง':'OK')+'</span><span style="color:#CA8A04">● '+due+' '+(th?'ใกล้ครบ':'Due ≤30d')+'</span><span style="color:#DC2626">● '+over+' '+(th?'เลยกำหนด':'Overdue')+'</span></div>';
+    h += '<div style="display:flex;flex-direction:column;gap:5px">' + rows.map(function(x){ const d=days(x), c=d<0?'#DC2626':d<=30?'#CA8A04':'#16A34A';
+      return '<div style="padding:7px 9px;border-radius:9px;border:1px solid var(--color-divider);border-left:3px solid '+c+'"><div style="display:flex;gap:6px"><b style="font-size:13px;flex:1">'+esc(x.name)+'</b><span style="font-size:11px;font-weight:700;color:'+c+';white-space:nowrap">'+(d===9999?'—':(d<0?(th?'เลย ':'')+(-d)+(th?' วัน':'d late'):d+(th?' วัน':'d')))+'</span></div>'
+        + '<div style="font-size:11px;color:var(--color-neutral-700)">'+esc(x.sys||'')+' · '+(th?'ครบกำหนด ':'due ')+esc(x.next||'—')+'</div></div>';
+    }).join('') + '</div>';
+  }
+  return '<div style="display:flex;flex-direction:column;gap:8px">' + h + '</div>';
+}
+
 function fmSubTabs(active){
   const th = ST.lang==='th';
   const tabs = [
@@ -766,6 +805,7 @@ function fmSubTabs(active){
     { k:'bldg', label: th?'สถานะอาคาร':'Building Status' },
     { k:'wr', label:'WR' },
     { k:'om', label:'OM' },
+    { k:'sys', label: th?'ระบบ OPT':'Systems' },
     { k:'ppm', label:'PPM' },
     { k:'ma', label: th?'สัญญา MA':'MA' },
     { k:'inv', label: th?'คลังพัสดุ':'Inventory' },
@@ -4490,22 +4530,22 @@ function mbStatus(floors){
 const MB_LAYOUT = {
   roof:[[50,40,800,450,'','#1C2333'],[80,70,220,140,'Cooling Tower Area','#21262D'],[340,70,200,140,'AHU Plant Room','#21262D'],[580,70,220,140,'Solar / Utility','#21262D'],[80,250,720,200,'Roof Walkway & Pipe Route','#161B22']],
   l1:[[50,40,800,450,'','#1C2333'],[80,70,200,180,'Lobby/Reception','#21262D'],[320,70,250,180,'Main Office','#21262D'],[610,70,190,180,'Server Room','#161B22'],[80,290,280,160,'11kV Substation','#161B22'],[400,290,200,160,'Elec. Room','#21262D'],[640,290,160,160,'Security Cmd','#21262D']],
-  b1:[[50,40,800,450,'','#1C2333'],[80,70,260,200,'Pump Room','#21262D'],[380,70,200,200,'Fire Pump Room','#161B22'],[620,70,180,200,'Chiller Plant','#161B22'],[80,310,400,150,'Parking / Underground','#21262D'],[510,310,290,150,'AF_Store Receiving','#1A2535']],
+  b1:[[50,40,800,450,'','#1C2333'],[80,70,260,200,'Pump Room','#21262D'],[380,70,200,200,'Fire Pump Room','#161B22'],[620,70,180,200,'Chiller Plant','#161B22'],[80,310,400,150,'Parking / Underground','#21262D'],[510,310,290,150,'Store Receiving','#1A2535']],
   b2:[[50,40,800,450,'','#1C2333'],[80,70,720,170,'Parking B2','#21262D'],[80,280,360,170,'Water Tank','#161B22'],[480,280,320,170,'Waste / Utility','#21262D']],
   l2:[[50,40,800,450,'','#1C2333'],[80,70,350,190,'Meeting Rooms','#21262D'],[470,70,330,190,'Office L2','#21262D'],[80,300,720,150,'AHU L2 + Corridor','#161B22']],
   l3:[[50,40,800,450,'','#1C2333'],[80,70,720,210,'Office L3','#21262D'],[80,320,720,140,'Technical Area','#161B22']]
 };
-/* IoT sensor (B1 · AF_Store Receiving) — same BAS endpoint and position as the Desktop floor plan */
+/* IoT sensor (B1 demo sensor) — V1.0: the real sensor was removed; same demo formula as the Desktop floor plan */
 let MB_IOT = null;
+function mbDemoSensor(ts){
+  const t = (ts || Date.now())/1000;
+  return { temperature:(24.5+1.8*Math.sin(t/900)+0.3*Math.sin(t/97)).toFixed(1), humidity:(55+6*Math.sin(t/1300+1)+1.5*Math.sin(t/131)).toFixed(1),
+    timestamp:new Date(ts || Date.now()).toISOString(), device:'Demo Sensor · Store Room', location:'B1', demo:true };
+}
 async function mbFetchIot(){
-  try{
-    const c = new AbortController(), t = setTimeout(function(){ c.abort(); }, 8000);
-    const r = await fetch('https://bas.imatomstech.com/api/sensor', { mode:'cors', signal:c.signal }); clearTimeout(t);
-    if(!r.ok) return;
-    const d = await r.json(); if(!Array.isArray(d) || !d.length) return;
-    MB_IOT = { temp:parseFloat(d[0].temperature)||0, humi:parseFloat(d[0].humidity)||0 };
-    if(ST.fmSub==='bldg') render();
-  }catch(e){}
+  const d = mbDemoSensor();
+  MB_IOT = { temp:parseFloat(d.temperature), humi:parseFloat(d.humidity) };
+  if(ST.fmSub==='bldg') render();
 }
 function mbIotInfo(){
   if(!MB_IOT) return null;
@@ -5159,6 +5199,7 @@ function screenModuleFM(){
   const sub = ST.fmSub || 'overview';
   let body = '';
   if(sub==='bldg') body = fmBldg();
+  else if(sub==='sys') body = fmSys();
   else if(sub==='overview') body = fmOverview();
   else if(sub==='wr') body = fmWR();
   else if(sub==='om') body = fmOM();
@@ -5850,6 +5891,7 @@ document.addEventListener('click', function(e){
     ST.fmSub = el.getAttribute('data-sub'); if(ST.fmSub!=='wr') ST.wrSub='overview'; render();
     if(ST.fmSub==='wr') loadFmWR();
     else if(ST.fmSub==='bldg') loadMbData();
+    else if(ST.fmSub==='sys'){ ST.sysOpen = null; loadFmKind('statutory'); }
     else if(ST.fmSub==='ppm'){ ST.ppmSub='overview'; loadFmKind('ppm'); loadFmKind('ppmTemplates'); if(!(ST.modData.fm && ST.modData.fm.assets && ST.modData.fm.assets.length)) loadFmAssets(); }
     else if(ST.fmSub==='ma'){ ST.maSub='overview'; loadFmKind('ma'); loadFmKind('maVisits'); if(!(ST.modData.fm && ST.modData.fm.assets && ST.modData.fm.assets.length)) loadFmAssets(); }
     else if(ST.fmSub==='inv'){
@@ -5862,6 +5904,8 @@ document.addEventListener('click', function(e){
   }
   else if(act==='refresh-wr'){ loadFmWR(); }
   else if(act.indexOf('mb-')===0){ mbAct(act, el); }
+  else if(act==='sys-open'){ ST.sysOpen = el.getAttribute('data-k'); render(); }
+  else if(act==='sys-back'){ ST.sysOpen = null; render(); }
   else if(act==='bldg-floor'){ ST.bldgSel = el.getAttribute('data-id'); ST.mbEdit = false; render(); }
   else if(act==='bldg-close'){ ST.bldgSel = null; ST.mbEdit = false; render(); }
   else if(act==='bldg-ring'){ ST.bldgRing = parseInt(el.getAttribute('data-k'),10)||0; render(); }
@@ -6041,15 +6085,13 @@ async function loadDashboard(){
 }
 
 /* light per-module data fetch — FM/M&V reuse the shared dashboard;
-   only IoT needs its own call (bas.imatomstech.com sensor gateway). */
+   IoT uses demo readings (V1.0 — the real sensor was removed). */
 async function loadModuleData(key){
   if(key==='fm'){ loadFmWR(); loadFmKind('ppm'); loadFmKind('ma'); loadFmAssets(); ['bldgFloors','bldgRooms','bldgPlans','bldgPins'].forEach(function(k){ loadFmKind(k); }); return; } /* WR/PPM/MA/Inv/OM now come from the real backend */
   if(key==='iot'){
     ST.modLoading.iot = true; ST.modData.iot = {}; render();
     try{
-      const res = await fetch('https://bas.imatomstech.com/api/sensor');
-      const data = await res.json();
-      const list = Array.isArray(data) ? data : (data && data.devices) || (data ? [data] : []);
+      const list = [mbDemoSensor()];   /* one demo device, latest reading */
       ST.modData.iot = { devices: list };
     }catch(err){
       ST.modData.iot = { __error: true };
