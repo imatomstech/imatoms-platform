@@ -766,7 +766,7 @@ function notifyApproved_(u) {
 /* ───────────── Buildings registry (Workplace group) ───────────── */
 var BLDG_HEAD = ['code', 'business', 'name', 'type', 'floors', 'basements', 'status', 'color', 'x', 'z', 'services', 'address', 'campus', 'updated'];
 var BLDG_DEF = [
-  ['IDC', 'workplace', 'iMATOMs Demo Campus', 'campus', 5, 0, 'active', '#E69A3C', 0, 0, '*', 'Bangkok, Thailand', 'A1-A3 · B1-B4 · C1-C2 · P1 P2'],
+  ['IDC', 'workplace', 'iMATOMs Demo Campus', 'campus', 5, 0, 'active', '#E69A3C', 0, 0, '*', 'Bangkok, Thailand', 'Innovation Tower · Tech Hub · Learning Center · Car Park'],
   ['DT1', 'workplace', 'Demo Tower 1', 'tower', 24, 0, 'planned', '#3B82F6', 34, -6, '*', '', ''],
   ['DT2', 'workplace', 'Demo Tower 2', 'tower', 18, 0, 'planned', '#A855F7', 40, 10, '*', '', '']
 ];
